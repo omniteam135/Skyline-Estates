@@ -4,8 +4,9 @@ A 3D, scroll-animated, dynamic real estate website (concept demo).
 
 ## Features
 
-- **3D house model** (Three.js via React Three Fiber) that builds itself from a blueprint wireframe into a solid render as you scroll, while the camera orbits around it
-- **Scroll animation**: GSAP ScrollTrigger (reveals, parallax, counters, wavy photo frames) with Lenis smooth scrolling
+- **Cinematic layered photo bands** (sketch → model → build → result) with morphing wavy edges, a warm golden-hour grade and film grain
+- **Depth and 3D feel**: multi-layer parallax, blurred olive-branch foreground that reacts to the mouse, floating golden dust, tilting property cards
+- **Scroll animation**: GSAP ScrollTrigger (masked title reveals, parallax, counters) with Lenis smooth scrolling
 - **Dynamic listings**: filter by type, sort by price, save favourites (kept in `localStorage`), and open a details modal
 - **Working enquiry form** with validation (demo: it does not send anywhere yet, see below)
 - Responsive layout, keyboard-accessible controls, and `prefers-reduced-motion` support
@@ -26,7 +27,7 @@ npm run preview  # preview the production build
 | Company name, copy, sections | `src/App.jsx` |
 | Listings (name, price, photo) | `src/data.js` |
 | Colours and fonts | CSS variables at the top of `src/styles.css` |
-| 3D model, camera path, build order | `src/Scene.jsx` (`BLOCKS`, `TREES`, `KEYS`) |
+| Photos and photographer credits | `src/data.js` |
 
 ## Notes
 

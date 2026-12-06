@@ -1,11 +1,15 @@
 // Free Unsplash photos (images.unsplash.com). Photographers are credited in the footer.
 const IDS = {
-  sunset: '1757362141189-8d2f7af341b0', // Justin Wolff
-  palms: '1757361653037-dbf0d0a820ae', // Brian Zajac
-  roof: '1687169503260-85f00f122398', // Troy Mortier
-  light: '1746517757473-7c88850e539b', // Spl Interiors
-  wood: '1777613359399-d13a513aa571', // Szobota Zsuzsi
-  scaffold: '1680538993407-aeacacd7354a', // Willy the Wizard
+  sketch: '1603901622056-0a5bee231395', // blueprints, drafting pencils, ruler
+  model: '1730813379885-755a9997b458', // architectural model with a tree (Sven Mieke)
+  roof: '1687169503260-85f00f122398', // house under construction (Troy Mortier)
+  scaffold: '1680538993407-aeacacd7354a', // scaffolding (Willy the Wizard)
+  dusk: '1757524492552-d47a66a2b63e', // modern house at dusk, large windows
+  sunset: '1757362141189-8d2f7af341b0', // stone villa at sunset (Justin Wolff)
+  pool: '1613977257363-707ba9348227', // white villa with pool
+  palms: '1757361653037-dbf0d0a820ae', // modern house, palms (Brian Zajac)
+  light: '1746517757473-7c88850e539b', // bright interior (Spl Interiors)
+  wood: '1777613359399-d13a513aa571', // timber interior (Szobota Zsuzsi)
 }
 
 export const src = (key, w = 1600, q = 85) =>
@@ -21,6 +25,7 @@ export const credits = [
   { name: 'Spl Interiors', url: 'https://unsplash.com/@spl_interiors' },
   { name: 'Szobota Zsuzsi', url: 'https://unsplash.com/@zsszobota' },
   { name: 'Willy the Wizard', url: 'https://unsplash.com/@willythewizard' },
+  { name: 'Sven Mieke', url: 'https://unsplash.com/@sxoxm' },
 ]
 
 // Demo listings: all names, places and prices are placeholders.
@@ -41,6 +46,34 @@ export const properties = [
   },
   {
     id: 2,
+    name: 'Villa Lumière',
+    area: 'Hillcrest',
+    type: 'villa',
+    price: 3200000,
+    beds: 6,
+    baths: 6,
+    sqft: 6800,
+    img: 'dusk',
+    tag: 'Exclusive',
+    blurb:
+      'Floor-to-ceiling glass glows at dusk across this architect-designed residence with panoramic views.',
+  },
+  {
+    id: 3,
+    name: 'Azure Pool Villa',
+    area: 'Marina Point',
+    type: 'villa',
+    price: 2750000,
+    beds: 5,
+    baths: 4,
+    sqft: 5100,
+    img: 'pool',
+    tag: 'New',
+    blurb:
+      'A crisp white contemporary villa wrapped around a resort-style pool and generous outdoor lounge.',
+  },
+  {
+    id: 4,
     name: 'Palm Crest House',
     area: 'Marina Point',
     type: 'villa',
@@ -49,12 +82,12 @@ export const properties = [
     baths: 4,
     sqft: 4200,
     img: 'palms',
-    tag: 'New',
+    tag: 'Move-in ready',
     blurb:
-      'Clean modern lines, manicured gardens and palm-lined approach, minutes from the waterfront.',
+      'Clean modern lines, manicured gardens and a palm-lined approach, minutes from the waterfront.',
   },
   {
-    id: 3,
+    id: 5,
     name: 'Haven Penthouse',
     area: 'Skyline Tower',
     type: 'apartment',
@@ -68,7 +101,7 @@ export const properties = [
       'Light-filled open-plan living with floor-to-ceiling windows and a warm, minimal material palette.',
   },
   {
-    id: 4,
+    id: 6,
     name: 'Timber Loft',
     area: 'Old Town',
     type: 'apartment',
@@ -82,7 +115,7 @@ export const properties = [
       'Slatted timber walls, layered seating areas and a calm, boutique-hotel atmosphere.',
   },
   {
-    id: 5,
+    id: 7,
     name: 'Ridge Terraces',
     area: 'Highland Park',
     type: 'off-plan',
@@ -96,7 +129,7 @@ export const properties = [
       'Hillside family homes currently under construction, with generous terraces and mountain views.',
   },
   {
-    id: 6,
+    id: 8,
     name: 'Atlas Court',
     area: 'City Centre',
     type: 'off-plan',
