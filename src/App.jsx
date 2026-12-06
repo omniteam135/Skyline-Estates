@@ -2,11 +2,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { properties, src, srcSet, credits, localSrc } from './data.js'
+import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const money = (n) => '$' + n.toLocaleString('en-US')
+const seenIntro = () => {
+  try {
+    return sessionStorage.getItem('se-seen') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
 const lenisRef = { current: null }
 
 const goTo = (id) => {
@@ -191,6 +198,31 @@ function Title({ as: Tag = 'h2', lines }) {
   )
 }
 
+// Card/modal photo: your local thumbnail, else Unsplash, else a branded placeholder (never a broken image)
+function Photo({ k, alt, w = 900, sizes, full = false }) {
+  const local = localSrc(k, !full)
+  const [stage, setStage] = useState(local ? 0 : 1)
+  if (stage === 2)
+    return (
+      <div className="photo-fallback" role="img" aria-label={alt}>
+        <span>Skyline</span>
+      </div>
+    )
+  if (stage === 0)
+    return <img src={local} alt={alt} loading="lazy" decoding="async" onError={() => setStage(1)} />
+  return (
+    <img
+      src={src(k, w, 80)}
+      srcSet={sizes ? `${src(k, 600, 80)} 600w, ${src(k, 1000, 80)} 1000w` : undefined}
+      sizes={sizes}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setStage(2)}
+    />
+  )
+}
+
 // Uses your own HD photo from public/images when present, else the Unsplash fallback
 function BandPhoto({ img, alt, eager }) {
   const local = localSrc(img)
@@ -262,15 +294,15 @@ const NAV = [
   ['#contact', 'Contact'],
 ]
 
-function Nav({ favCount, menuOpen, setMenuOpen }) {
+function Nav({ favCount, menuOpen, setMenuOpen, solid }) {
   const go = (e, href) => {
     e.preventDefault()
     setMenuOpen(false)
-    setTimeout(() => goTo(href), 60)
+    setTimeout(() => (href === '#top' ? (lenisRef.current ? lenisRef.current.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' })) : goTo(href)), 60)
   }
   return (
     <>
-      <header className="nav">
+      <header className={'nav' + (solid ? ' is-solid' : '')}>
         <a
           className="nav__logo"
           href="#top"
@@ -436,8 +468,13 @@ function Services() {
   return (
     <section className="section" id="services">
       <div className="section__head reveal">
-        <p className="eyebrow">What we do</p>
-        <Title lines={['One team,', <em key="s">start to finish</em>]} />
+        <div>
+          <p className="eyebrow">What we do</p>
+          <Title lines={['One team,', <em key="s">start to finish</em>]} />
+        </div>
+        <p className="section__aside">
+          Buying, selling, designing and building, handled by one accountable team so nothing is lost between hand-offs.
+        </p>
       </div>
       <div className="services">
         {SERVICES.map((s, i) => (
@@ -467,14 +504,7 @@ function PropertyCard({ p, fav, onFav, onOpen }) {
   return (
     <article className="card" onPointerMove={tilt} onPointerLeave={untilt}>
       <button className="card__media" onClick={() => onOpen(p)} aria-label={`View ${p.name}`}>
-        <img
-          src={src(p.img, 900, 80)}
-          srcSet={`${src(p.img, 600, 80)} 600w, ${src(p.img, 1000, 80)} 1000w`}
-          sizes="(max-width: 700px) 100vw, 25vw"
-          alt={`${p.name} in ${p.area}`}
-          loading="lazy"
-          decoding="async"
-        />
+        <Photo k={p.img} alt={`${p.name} in ${p.area}`} sizes="(max-width: 700px) 100vw, 25vw" />
         <span className="card__tag">{p.tag}</span>
         <span className="card__view">View residence</span>
       </button>
@@ -505,16 +535,101 @@ const FILTERS = [
   ['off-plan', 'Off-plan'],
 ]
 
-function Properties({ favs, onFav, onOpen }) {
-  const [filter, setFilter] = useState('all')
+const BUDGETS = [
+  [0, 'Any budget'],
+  [1000000, 'Up to $1M'],
+  [2000000, 'Up to $2M'],
+  [3000000, 'Up to $3M'],
+]
+
+function Search({ q, setQ, onSearch }) {
+  return (
+    <section className="search" aria-label="Find a property">
+      <form
+        className="search__form reveal"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSearch()
+        }}
+      >
+        <label>
+          <span>Location</span>
+          <select value={q.area} onChange={(e) => setQ({ ...q, area: e.target.value })}>
+            <option value="all">All areas</option>
+            {areas.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Property type</span>
+          <select value={q.type} onChange={(e) => setQ({ ...q, type: e.target.value })}>
+            {FILTERS.map(([k, l]) => (
+              <option key={k} value={k}>
+                {l === 'All' ? 'All types' : l}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Budget</span>
+          <select value={q.max} onChange={(e) => setQ({ ...q, max: Number(e.target.value) })}>
+            {BUDGETS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="btn btn--cream">Search homes</button>
+      </form>
+    </section>
+  )
+}
+
+function Why() {
+  return (
+    <section className="section why" id="why">
+      <div className="section__head reveal">
+        <div>
+          <p className="eyebrow">Why Skyline</p>
+          <Title lines={['A calmer way', <em key="w">to find home</em>]} />
+        </div>
+        <p className="section__aside">
+          Property is personal. We keep the process simple, honest and beautifully run.
+        </p>
+      </div>
+      <div className="why__grid">
+        {WHY.map((w, i) => (
+          <article key={w.title} className="why__item reveal">
+            <span className="why__n">0{i + 1}</span>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Properties({ q, setQ, favs, onFav, onOpen }) {
   const [sort, setSort] = useState('featured')
+  const filter = q.type
+  const setFilter = (type) => setQ({ ...q, type })
 
   const list = useMemo(() => {
-    const l = properties.filter((p) => filter === 'all' || p.type === filter)
+    const l = properties.filter(
+      (p) =>
+        (q.type === 'all' || p.type === q.type) &&
+        (q.area === 'all' || p.area === q.area) &&
+        (!q.max || p.price <= q.max),
+    )
     if (sort === 'low') return [...l].sort((a, b) => a.price - b.price)
     if (sort === 'high') return [...l].sort((a, b) => b.price - a.price)
     return l
-  }, [filter, sort])
+  }, [q, sort])
 
   useEffect(() => {
     const t = setTimeout(() => ScrollTrigger.refresh(), 150)
@@ -524,8 +639,14 @@ function Properties({ favs, onFav, onOpen }) {
   return (
     <section className="section" id="properties">
       <div className="section__head reveal">
-        <p className="eyebrow">Properties</p>
-        <Title lines={['Homes that', <em key="h">inspire</em>]} />
+        <div>
+          <p className="eyebrow">Properties</p>
+          <Title lines={['Homes that', <em key="h">inspire</em>]} />
+        </div>
+        <p className="section__aside">
+          A considered collection of villas, apartments and off-plan residences. Save favourites and we will keep them
+          for you.
+        </p>
       </div>
       <div className="toolbar reveal">
         <div className="filters" role="tablist" aria-label="Filter by type">
@@ -550,11 +671,25 @@ function Properties({ favs, onFav, onOpen }) {
           </select>
         </label>
       </div>
-      <div className="grid" key={filter + sort}>
-        {list.map((p) => (
-          <PropertyCard key={p.id} p={p} fav={favs.includes(p.id)} onFav={onFav} onOpen={onOpen} />
-        ))}
-      </div>
+      <p className="results" aria-live="polite">
+        {list.length} {list.length === 1 ? 'residence' : 'residences'}
+        {q.area !== 'all' && <> in {q.area}</>}
+      </p>
+      {list.length === 0 ? (
+        <div className="empty">
+          <h3>No homes match yet</h3>
+          <p>Try a wider budget or another area, or let us search privately on your behalf.</p>
+          <button className="btn btn--ghost" onClick={() => setQ({ type: 'all', area: 'all', max: 0 })}>
+            Reset search
+          </button>
+        </div>
+      ) : (
+        <div className="grid" key={q.type + q.area + q.max + sort}>
+          {list.map((p) => (
+            <PropertyCard key={p.id} p={p} fav={favs.includes(p.id)} onFav={onFav} onOpen={onOpen} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -659,29 +794,70 @@ function Contact({ interest, setInterest }) {
 }
 
 function Footer() {
+  const link = (e, href) => {
+    e.preventDefault()
+    goTo(href)
+  }
   return (
     <footer className="footer">
-      <div>
-        <p className="footer__logo">
-          Skyline <span>Estates</span>
+      <div className="footer__top">
+        <div className="footer__brand">
+          <p className="footer__logo">
+            Skyline <span>Estates</span>
+          </p>
+          <p>Design-led homes, thoughtfully found, built and managed.</p>
+        </div>
+        <nav aria-label="Footer">
+          <h4>Explore</h4>
+          {NAV.map(([href, label]) => (
+            <a key={href} href={href} onClick={(e) => link(e, href)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div>
+          <h4>Visit</h4>
+          <p>12 Example Avenue</p>
+          <p>Your City, 00000</p>
+          <p>Mon&ndash;Sat, 9:00&ndash;18:00</p>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p>hello@skyline-estates.example</p>
+          <p>+00 000 000 0000</p>
+        </div>
+      </div>
+      <div className="footer__bottom">
+        <p>
+          &copy; {new Date().getFullYear()} Skyline Estates. Concept demo: all listings, names, prices and contact
+          details are placeholders.
         </p>
-        <p className="footer__note">
-          Concept demo. All listings, names, prices and contact details are placeholders.
+        <p className="footer__credits">
+          Photography via Unsplash:{' '}
+          {credits.map((c) => (
+            <span key={c.name}>
+              <a href={c.url} target="_blank" rel="noreferrer">
+                {c.name}
+              </a>
+              {', '}
+            </span>
+          ))}
+          and other contributors.
         </p>
       </div>
-      <p className="footer__credits">
-        Photography via Unsplash:{' '}
-        {credits.map((c) => (
-          <span key={c.name}>
-            <a href={c.url} target="_blank" rel="noreferrer">
-              {c.name}
-            </a>
-            {', '}
-          </span>
-        ))}
-        and other contributors.
-      </p>
     </footer>
+  )
+}
+
+function Preloader({ done }) {
+  return (
+    <div className={'preloader' + (done ? ' is-done' : '')} aria-hidden={done}>
+      <div className="preloader__mark">
+        <span>Skyline</span>
+        <small>Estates &amp; Architecture</small>
+        <i />
+      </div>
+    </div>
   )
 }
 
@@ -698,7 +874,7 @@ function Modal({ p, onClose, onBook }) {
         <button className="modal__close" onClick={onClose} aria-label="Close">
           &times;
         </button>
-        <img src={src(p.img, 1400, 85)} alt={`${p.name} in ${p.area}`} />
+        <Photo k={p.img} alt={`${p.name} in ${p.area}`} w={1400} full />
         <div className="modal__body">
           <p className="card__area">
             {p.area} &middot; {p.tag}
@@ -724,6 +900,9 @@ export default function App() {
   const [open, setOpen] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [interest, setInterest] = useState('')
+  const [solid, setSolid] = useState(false)
+  const [q, setQ] = useState({ type: 'all', area: 'all', max: 0 })
+  const [ready, setReady] = useState(() => seenIntro())
   const [favs, setFavs] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('se-favs') || '[]')
@@ -745,8 +924,31 @@ export default function App() {
     open || menuOpen ? lenisRef.current.stop() : lenisRef.current.start()
   }, [open, menuOpen])
 
+  // Solid nav once the page has scrolled
+  useEffect(() => {
+    const on = () => setSolid(window.scrollY > 60)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+
+  // Short brand intro, once per session
+  useEffect(() => {
+    if (ready) return
+    const t = setTimeout(() => {
+      setReady(true)
+      try {
+        sessionStorage.setItem('se-seen', '1')
+      } catch {
+        /* storage unavailable */
+      }
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [ready])
+
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const introDelay = seenIntro() ? 0.2 : 1.5 // wait for the preloader to lift
 
     let lenis = null
     if (!reduce) {
@@ -759,6 +961,13 @@ export default function App() {
     gsap.ticker.lagSmoothing(0)
 
     const ctx = gsap.context(() => {
+      // Reading-progress hairline at the very top
+      gsap.to('.progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
+      })
+
       // Living wave edges: the clip paths slowly morph
       if (!reduce) {
         gsap.to('#wHero path', { attr: { d: WAVES.wHero[1] }, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 })
@@ -824,6 +1033,7 @@ export default function App() {
             duration: 1.25,
             ease: 'expo.out',
             stagger: 0.12,
+            delay: t.closest('.band--hero') ? introDelay : 0,
             scrollTrigger: { trigger: t, start: 'top 90%', once: true },
           })
         })
@@ -834,7 +1044,7 @@ export default function App() {
           duration: 1.1,
           ease: 'power3.out',
           stagger: 0.14,
-          delay: 0.9,
+          delay: introDelay + 0.5,
         })
         gsap.utils.toArray('.band:not(.band--hero) .eyebrow, .band:not(.band--hero) .lead, .band:not(.band--hero) .steps li, .band:not(.band--hero) .btn').forEach((el) => {
           gsap.from(el, {
@@ -915,18 +1125,35 @@ export default function App() {
 
   return (
     <div ref={root} className="app">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Preloader done={ready} />
+      <div className="progress" aria-hidden="true" />
       <WaveDefs />
-      <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <main>
+      <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} solid={solid || menuOpen} />
+      <main id="main">
         <Bands />
+        <Search q={q} setQ={setQ} onSearch={() => setTimeout(() => goTo('#properties'), 60)} />
         <Stats />
         <Services />
-        <Properties favs={favs} onFav={toggleFav} onOpen={setOpen} />
+        <Why />
+        <Properties q={q} setQ={setQ} favs={favs} onFav={toggleFav} onOpen={setOpen} />
         <Contact interest={interest} setInterest={setInterest} />
       </main>
       <Footer />
       <Dust />
       <div className="grain" aria-hidden="true" />
+      <a
+        className={'fab' + (menuOpen || open ? ' is-hidden' : '')}
+        href="#contact"
+        onClick={(e) => {
+          e.preventDefault()
+          goTo('#contact')
+        }}
+      >
+        Book a Viewing
+      </a>
       {open && <Modal p={open} onClose={() => setOpen(null)} onBook={book} />}
     </div>
   )
