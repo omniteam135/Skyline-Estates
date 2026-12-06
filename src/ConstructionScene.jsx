@@ -29,6 +29,9 @@ function buildParts() {
   const glass = []
   const deck = []
   const water = []
+  const plaster = []
+  const furn = []
+  const lawn = []
 
   const COL1 = [-5.5, -1.8, 1.8, 5.5]
   const COL2 = [-1.8, 1.8, 5.5]
@@ -237,7 +240,29 @@ function buildParts() {
   deck.push({ p: [6.25, 0, 6.3], s: [1.5, 0.12, 2.2], a: 0.88, b: 0.94, mode: 'grow' })
   water.push({ p: [0, 0.02, 6.3], s: [11, 0.08, 2.2], a: 0.9, b: 0.96, mode: 'grow' })
 
-  return { concrete, stone, timber, steel, scaff, sand, glass, deck, water }
+  // 9. Finishing: plaster walls, timber cladding, roof edge, furniture, lawn
+  deck.push({ p: [0, 0.34, 0], s: [12.6, 0.08, 7.6], a: 0.82, b: 0.9, mode: 'grow' })
+  plaster.push({ p: [-5.5, 0.35, 0], s: [0.28, 3.0, 6.1], a: 0.74, b: 0.82, mode: 'grow' })
+  plaster.push({ p: [-1.8, 3.65, 0], s: [0.26, 2.7, 6.1], a: 0.78, b: 0.86, mode: 'grow' })
+  plaster.push({ p: [5.5, 3.65, -2.2], s: [0.26, 2.7, 1.7], a: 0.8, b: 0.88, mode: 'grow' })
+  plaster.push({ p: [1.8, 6.65, 0], s: [12.6, 0.22, 8.6], a: 0.84, b: 0.92, mode: 'grow' })
+  plaster.push({ p: [1.8, 3.65, 3.05], s: [11.6, 0.08, 0.5], a: 0.8, b: 0.88, mode: 'grow' })
+  for (let k = 0; k < 16; k++)
+    timber.push({ p: [-1.2 + k * 0.45, 3.65, -3.18], s: [0.14, 2.7, 0.12], a: 0.8 + k * 0.003, b: 0.87 + k * 0.003, mode: 'grow' })
+  for (let k = 0; k < 7; k++)
+    timber.push({ p: [-5.55 + k * 0.001, 0.35, -2.7 + k * 0.9], s: [0.12, 3.0, 0.14], a: 0.84 + k * 0.003, b: 0.9 + k * 0.003, mode: 'grow' })
+  furn.push({ p: [-3.8, 0.4, 0.2], s: [2.6, 0.5, 1.0], a: 0.88, b: 0.94, mode: 'grow' })
+  furn.push({ p: [-3.8, 0.9, -0.2], s: [2.6, 0.5, 0.25], a: 0.89, b: 0.95, mode: 'grow' })
+  furn.push({ p: [-3.6, 0.4, 1.7], s: [1.3, 0.35, 0.9], a: 0.9, b: 0.95, mode: 'grow' })
+  furn.push({ p: [0.2, 0.4, 0.6], s: [1.8, 0.7, 1.0], a: 0.9, b: 0.96, mode: 'grow' })
+  furn.push({ p: [3.6, 4.0, -0.8], s: [2.2, 0.45, 2.4], a: 0.91, b: 0.97, mode: 'grow' })
+  furn.push({ p: [3.6, 4.4, -1.8], s: [2.2, 0.6, 0.2], a: 0.92, b: 0.97, mode: 'grow' })
+  lawn.push({ p: [0, 0, -5.4], s: [17, 0.07, 1.4], a: 0.88, b: 0.95, mode: 'grow' })
+  lawn.push({ p: [-8.1, 0, 0], s: [1.6, 0.07, 10.4], a: 0.88, b: 0.95, mode: 'grow' })
+  lawn.push({ p: [8.1, 0, 0], s: [1.6, 0.07, 10.4], a: 0.88, b: 0.95, mode: 'grow' })
+  lawn.push({ p: [0, 0, 8.9], s: [17, 0.07, 1.4], a: 0.9, b: 0.96, mode: 'grow' })
+
+  return { concrete, stone, timber, steel, scaff, sand, glass, deck, water, plaster, furn, lawn }
 }
 const PARTS = buildParts()
 
@@ -569,6 +594,15 @@ function World() {
       </Inst>
       <Inst parts={PARTS.water} geo={BOX}>
         <meshStandardMaterial color="#4f9ca3" metalness={0.25} roughness={0.06} envMapIntensity={1.6} />
+      </Inst>
+      <Inst parts={PARTS.plaster} geo={BOX}>
+        <meshStandardMaterial color="#efe6d8" roughness={0.9} />
+      </Inst>
+      <Inst parts={PARTS.furn} geo={BOX}>
+        <meshStandardMaterial color="#6a4a35" roughness={0.85} />
+      </Inst>
+      <Inst parts={PARTS.lawn} geo={BOX}>
+        <meshStandardMaterial color="#7f9158" roughness={1} />
       </Inst>
       <Inst parts={PARTS.glass} geo={BOX}>
         <meshStandardMaterial
