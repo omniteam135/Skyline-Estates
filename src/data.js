@@ -23,8 +23,8 @@ export const LOCAL = {
   roof: 'build-site',
   dusk: 'result-villa',
 }
-export const localSrc = (key) =>
-  LOCAL[key] ? `${import.meta.env.BASE_URL}images/${LOCAL[key]}.jpg` : null
+export const localSrc = (key, thumb = false) =>
+  LOCAL[key] ? `${import.meta.env.BASE_URL}images/${thumb ? 'thumbs/' : ''}${LOCAL[key]}.jpg` : null
 
 export const srcSet = (key) =>
   [800, 1400, 2200].map((w) => `${src(key, w)} ${w}w`).join(', ')
@@ -134,7 +134,7 @@ export const properties = [
     beds: 4,
     baths: 3,
     sqft: 3100,
-    img: 'roof',
+    img: 'model',
     tag: 'Completion Q4 2027',
     blurb:
       'Hillside family homes currently under construction, with generous terraces and mountain views.',
@@ -148,9 +148,26 @@ export const properties = [
     beds: 2,
     baths: 2,
     sqft: 1300,
-    img: 'scaffold',
+    img: 'roof',
     tag: 'Completion Q2 2027',
     blurb:
       'Compact urban residences rising in the heart of the city, with early-buyer pricing available.',
+  },
+]
+
+export const areas = [...new Set(properties.map((p) => p.area))].sort()
+
+export const WHY = [
+  {
+    title: 'Design-led',
+    text: 'Every home we represent is judged by an architect first: proportion, light, materials and how it will age.',
+  },
+  {
+    title: 'Transparent',
+    text: 'Clear pricing, honest advice and a single point of contact from first viewing to handover.',
+  },
+  {
+    title: 'End to end',
+    text: 'Search, negotiation, design, construction and management, delivered by one accountable team.',
   },
 ]
