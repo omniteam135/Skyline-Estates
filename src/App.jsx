@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { properties, src, srcSet, credits } from './data.js'
+import { properties, src, srcSet, credits, localSrc } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -191,19 +191,37 @@ function Title({ as: Tag = 'h2', lines }) {
   )
 }
 
+// Uses your own HD photo from public/images when present, else the Unsplash fallback
+function BandPhoto({ img, alt, eager }) {
+  const local = localSrc(img)
+  const [useLocal, setUseLocal] = useState(!!local)
+  return useLocal ? (
+    <img
+      src={local}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      onError={() => setUseLocal(false)}
+    />
+  ) : (
+    <img
+      src={src(img, 1800, 82)}
+      srcSet={srcSet(img)}
+      sizes="100vw"
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
+      decoding="async"
+    />
+  )
+}
+
 function Band({ id, img, alt, variant, align = 'left', eager = false, foliage, children }) {
   return (
     <section id={id} className={`band band--${variant} band--${align}`}>
       <div className="band__media">
-        <img
-          src={src(img, 1800, 82)}
-          srcSet={srcSet(img)}
-          sizes="100vw"
-          alt={alt}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : 'auto'}
-          decoding="async"
-        />
+        <BandPhoto img={img} alt={alt} eager={eager} />
       </div>
       <div className="band__shade" />
       {foliage}
@@ -233,9 +251,10 @@ const STATS = [
 ]
 
 const NAV = [
-  ['#process', 'Process'],
-  ['#services', 'Services'],
+  ['#top', 'Home'],
   ['#properties', 'Properties'],
+  ['#services', 'Services'],
+  ['#process', 'Studio'],
   ['#contact', 'Contact'],
 ]
 
@@ -322,7 +341,7 @@ function Bands() {
             Explore Properties
           </button>
           <button className="btn-play" onClick={() => goTo('#process')}>
-            <span className="btn-play__icon" aria-hidden="true">&#9654;</span> Our Story
+            <span className="btn-play__icon" aria-hidden="true">&#9654;</span> Watch Our Story
           </button>
         </div>
         <div className="scroll-hint" aria-hidden="true">
