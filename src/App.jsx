@@ -217,14 +217,18 @@ function BandPhoto({ img, alt, eager }) {
   )
 }
 
-function Band({ id, img, alt, variant, align = 'left', eager = false, foliage, children }) {
+function Band({ id, img, alt, variant, align = 'left', eager = false, wipe, foliage, children }) {
   return (
     <section id={id} className={`band band--${variant} band--${align}`}>
       <div className="band__media">
         <BandPhoto img={img} alt={alt} eager={eager} />
+        {wipe && (
+          <div className="band__wipe">
+            <BandPhoto img={wipe.img} alt={wipe.alt} />
+          </div>
+        )}
       </div>
       <div className="band__shade" />
-      {foliage}
       <div className="band__inner">{children}</div>
     </section>
   )
@@ -353,8 +357,9 @@ function Bands() {
       <Band
         id="process"
         img="model"
-        alt="Architectural scale model of a modern house with a tree"
+        alt="Architectural scale model of a modern house with olive trees"
         variant="mid"
+        wipe={{ img: 'sketch', alt: 'Architect pencil sketch of the same house' }}
         foliage={<Foliage seed={5} count={26} blur={3} depth={18} className="fol--tl" />}
       >
         <p className="eyebrow">The process</p>
@@ -763,17 +768,31 @@ export default function App() {
       if (!reduce) {
         // Cinematic photo parallax + slow push-in on each band
         gsap.utils.toArray('.band').forEach((band) => {
-          const img = band.querySelector('.band__media img')
-          gsap.fromTo(
-            img,
-            { yPercent: -7, scale: 1.16 },
-            {
-              yPercent: 7,
-              scale: 1.02,
-              ease: 'none',
-              scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
-            },
+          band.querySelectorAll('.band__media img').forEach((img) =>
+            gsap.fromTo(
+              img,
+              { yPercent: -4, scale: 1.08 },
+              {
+                yPercent: 4,
+                scale: 1.0,
+                ease: 'none',
+                scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+              },
+            ),
           )
+          // Blueprint-to-render: the pencil sketch wipes away to reveal the finished model
+          const wipe = band.querySelector('.band__wipe')
+          if (wipe) {
+            gsap.fromTo(
+              wipe,
+              { clipPath: 'inset(0% 0% 0% 0%)' },
+              {
+                clipPath: 'inset(0% 0% 0% 100%)',
+                ease: 'none',
+                scrollTrigger: { trigger: band, start: 'top 55%', end: 'center 25%', scrub: 0.7 },
+              },
+            )
+          }
           // Text drifts slightly slower than the page for depth
           gsap.fromTo(
             band.querySelector('.band__inner'),

@@ -415,29 +415,43 @@ em {
 }
 .band__media img {
   position: absolute;
-  top: -8%;
+  top: -5%;
   left: 0;
   width: 100%;
-  height: 116%;
+  height: 110%;
   object-fit: cover;
   will-change: transform;
-  /* warm cinematic grade */
-  filter: saturate(1.1) contrast(1.08) brightness(0.88) sepia(0.16);
+  /* gentle grade: the supplied photos are already warm golden-hour */
+  filter: saturate(1.04) contrast(1.03);
+}
+.band__wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1a0f0a;
+}
+.band__wipe::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: var(--sand);
+  box-shadow: 0 0 18px 2px rgba(217, 183, 143, 0.7);
 }
 .band__shade {
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(90deg, rgba(22, 12, 8, 0.9) 0%, rgba(22, 12, 8, 0.6) 36%, rgba(22, 12, 8, 0.08) 72%),
-    linear-gradient(to bottom, rgba(22, 12, 8, 0.55), rgba(22, 12, 8, 0) 28%, rgba(22, 12, 8, 0) 70%, rgba(22, 12, 8, 0.6)),
-    radial-gradient(120% 90% at 85% 20%, rgba(224, 160, 90, 0.22), rgba(224, 160, 90, 0) 60%);
+    linear-gradient(90deg, rgba(43, 27, 20, 0.88) 0%, rgba(43, 27, 20, 0.55) 34%, rgba(43, 27, 20, 0) 62%),
+    linear-gradient(to bottom, rgba(43, 27, 20, 0.5), rgba(43, 27, 20, 0) 24%, rgba(43, 27, 20, 0) 74%, rgba(43, 27, 20, 0.55));
 }
 .band--right .band__shade {
   background:
-    linear-gradient(270deg, rgba(22, 12, 8, 0.9) 0%, rgba(22, 12, 8, 0.6) 36%, rgba(22, 12, 8, 0.08) 72%),
-    linear-gradient(to bottom, rgba(22, 12, 8, 0.55), rgba(22, 12, 8, 0) 28%, rgba(22, 12, 8, 0) 70%, rgba(22, 12, 8, 0.6)),
-    radial-gradient(120% 90% at 15% 20%, rgba(224, 160, 90, 0.22), rgba(224, 160, 90, 0) 60%);
+    linear-gradient(270deg, rgba(43, 27, 20, 0.88) 0%, rgba(43, 27, 20, 0.55) 34%, rgba(43, 27, 20, 0) 62%),
+    linear-gradient(to bottom, rgba(43, 27, 20, 0.5), rgba(43, 27, 20, 0) 24%, rgba(43, 27, 20, 0) 74%, rgba(43, 27, 20, 0.55));
 }
 .band__inner {
   position: relative;
