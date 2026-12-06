@@ -1704,3 +1704,7 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.cons__rail span {
+  display: none;
+}
