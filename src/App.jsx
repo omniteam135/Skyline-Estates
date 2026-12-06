@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { consState, STAGES, stageOf } from './consState.js'
 import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const ConstructionScene = lazy(() => import('./ConstructionScene.jsx'))
 const money = (n) => '$' + n.toLocaleString('en-US')
 const seenIntro = () => {
   try {
@@ -198,29 +200,16 @@ function Title({ as: Tag = 'h2', lines }) {
   )
 }
 
-// Card/modal photo: your local thumbnail, else Unsplash, else a branded placeholder (never a broken image)
-function Photo({ k, alt, w = 900, sizes, full = false }) {
-  const local = localSrc(k, !full)
-  const [stage, setStage] = useState(local ? 0 : 1)
-  if (stage === 2)
+// Card/modal photo: curated crops from the project's own imagery, branded fallback if missing
+function Photo({ k, alt }) {
+  const [bad, setBad] = useState(false)
+  if (bad)
     return (
       <div className="photo-fallback" role="img" aria-label={alt}>
         <span>Skyline</span>
       </div>
     )
-  if (stage === 0)
-    return <img src={local} alt={alt} loading="lazy" decoding="async" onError={() => setStage(1)} />
-  return (
-    <img
-      src={src(k, w, 80)}
-      srcSet={sizes ? `${src(k, 600, 80)} 600w, ${src(k, 1000, 80)} 1000w` : undefined}
-      sizes={sizes}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => setStage(2)}
-    />
-  )
+  return <img src={`images/listings/${k}.jpg`} alt={alt} loading="lazy" decoding="async" onError={() => setBad(true)} />
 }
 
 // Uses your own HD photo from public/images when present, else the Unsplash fallback
@@ -290,7 +279,7 @@ const NAV = [
   ['#top', 'Home'],
   ['#properties', 'Properties'],
   ['#services', 'Services'],
-  ['#process', 'Studio'],
+  ['#construction', 'Process'],
   ['#contact', 'Contact'],
 ]
 
@@ -376,7 +365,7 @@ function Bands() {
           <button className="btn btn--cream" onClick={() => goTo('#properties')}>
             Explore Properties
           </button>
-          <button className="btn-play" onClick={() => goTo('#process')}>
+          <button className="btn-play" onClick={() => goTo('#construction')}>
             <span className="btn-play__icon" aria-hidden="true">&#9654;</span> Watch Our Story
           </button>
         </div>
@@ -444,6 +433,56 @@ function Bands() {
         </button>
       </Band>
     </div>
+  )
+}
+
+function Construction() {
+  const ref = useRef(null)
+  const [active, setActive] = useState(false)
+  const [stage, setStage] = useState(0)
+  useEffect(() => {
+    consState.onStage = setStage
+    const el = ref.current
+    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: '25% 0px' })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      consState.onStage = null
+    }
+  }, [])
+  const st = STAGES[stage]
+  const fallback = <img className="cons__fallback" src="images/build-site.jpg" alt="A luxury home under construction" />
+  return (
+    <section className="cons" id="construction" ref={ref} aria-label="Construction process">
+      <div className="cons__canvas" aria-hidden="true">
+        {active || stage ? (
+          <Suspense fallback={null}>
+            <ConstructionScene active={active} fallback={fallback} />
+          </Suspense>
+        ) : null}
+      </div>
+      <div className="cons__shade" />
+      <div className="cons__caption">
+        <p className="eyebrow">
+          Stage {String(stage + 1).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}
+        </p>
+        <h2 key={stage} className="cons__title">
+          {st.title}
+        </h2>
+        <p key={'t' + stage} className="cons__text">
+          {st.text}
+        </p>
+        <p className="cons__hint">Scroll to build</p>
+      </div>
+      <ol className="cons__rail" aria-hidden="true">
+        {STAGES.map((x, i) => (
+          <li key={x.title} className={i <= stage ? 'is-on' : ''}>
+            <span>{x.title}</span>
+          </li>
+        ))}
+        <i className="cons__fill" />
+      </ol>
+    </section>
   )
 }
 
@@ -694,20 +733,33 @@ function Properties({ q, setQ, favs, onFav, onOpen }) {
   )
 }
 
+const Field = ({ id, label, err, children }) => (
+  <div className={'field' + (err ? ' has-error' : '')}>
+    <label htmlFor={id}>{label}</label>
+    {children}
+    {err && <small role="alert">{err}</small>}
+  </div>
+)
+
+const TOPICS = ['Buy', 'Sell', 'Build', 'Rent']
+const TIMES = ['Morning', 'Afternoon', 'Evening']
+
 function Contact({ interest, setInterest }) {
-  const [vals, setVals] = useState({ name: '', email: '', phone: '', message: '' })
+  const empty = { name: '', email: '', phone: '', date: '', time: 'Morning', message: '' }
+  const [topic, setTopic] = useState('Buy')
+  const [vals, setVals] = useState(empty)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
-
   const set = (k) => (e) => setVals((v) => ({ ...v, [k]: e.target.value }))
+  const today = new Date().toISOString().slice(0, 10)
 
   const submit = (e) => {
     e.preventDefault()
     const er = {}
-    if (vals.name.trim().length < 2) er.name = 'Please enter your name'
+    if (vals.name.trim().length < 2) er.name = 'Please enter your full name'
     if (!/^\S+@\S+\.\S+$/.test(vals.email)) er.email = 'Enter a valid email address'
-    if (vals.phone && !/^[+\d][\d\s()-]{6,}$/.test(vals.phone)) er.phone = 'Enter a valid phone number'
+    if (!/^[+\d][\d\s()-]{6,}$/.test(vals.phone)) er.phone = 'Enter a phone number we can reach you on'
     setErrors(er)
     if (Object.keys(er).length) return
     setBusy(true)
@@ -715,35 +767,54 @@ function Contact({ interest, setInterest }) {
     setTimeout(() => {
       setBusy(false)
       setSent(true)
-    }, 800)
+    }, 900)
   }
 
   return (
     <section className="section contact" id="contact">
       <div className="contact__text reveal">
-        <p className="eyebrow">Get in touch</p>
-        <Title lines={['Let’s find your', <em key="n">next home</em>]} />
-        <p className="lead">
-          Tell us what you are looking for and a member of our team will reply within one working day.
-        </p>
-        <ul className="contact__list">
-          <li>hello@skyline-estates.example</li>
-          <li>+00 000 000 0000</li>
-          <li>Mon&ndash;Sat, 9:00&ndash;18:00</li>
+        <p className="eyebrow">Private viewings</p>
+        <Title lines={['Book a', <em key="n">private viewing</em>]} />
+        <p className="lead">Choose a time that suits you. A senior advisor will confirm within one working day.</p>
+        <ul className="contact__info">
+          <li>
+            <span>Email</span>hello@skyline-estates.example
+          </li>
+          <li>
+            <span>Phone</span>+00 000 000 0000
+          </li>
+          <li>
+            <span>Studio</span>Mon&ndash;Sat, 9:00&ndash;18:00
+          </li>
         </ul>
+        <ol className="contact__steps">
+          <li>
+            <b>01</b> Tell us what you need
+          </li>
+          <li>
+            <b>02</b> We confirm your slot
+          </li>
+          <li>
+            <b>03</b> Tour with your advisor
+          </li>
+        </ol>
       </div>
 
       <form className="form reveal" onSubmit={submit} noValidate>
         {sent ? (
           <div className="form__done" role="status">
+            <span className="form__tick" aria-hidden="true">&#10003;</span>
             <h3>Thank you, {vals.name.split(' ')[0] || 'friend'}.</h3>
-            <p>Your enquiry has been noted (demo form). We will be in touch soon.</p>
+            <p>
+              Your {topic.toLowerCase()} enquiry{vals.date ? ` for ${vals.date} (${vals.time.toLowerCase()})` : ''} has been noted
+              (demo form). An advisor will be in touch soon.
+            </p>
             <button
               type="button"
               className="btn btn--ghost"
               onClick={() => {
                 setSent(false)
-                setVals({ name: '', email: '', phone: '', message: '' })
+                setVals(empty)
               }}
             >
               Send another
@@ -751,41 +822,54 @@ function Contact({ interest, setInterest }) {
           </div>
         ) : (
           <>
-            <label>
-              <span>Name</span>
-              <input value={vals.name} onChange={set('name')} autoComplete="name" aria-invalid={!!errors.name} />
-              {errors.name && <small>{errors.name}</small>}
-            </label>
-            <label>
-              <span>Email</span>
-              <input type="email" value={vals.email} onChange={set('email')} autoComplete="email" aria-invalid={!!errors.email} />
-              {errors.email && <small>{errors.email}</small>}
-            </label>
-            <label>
-              <span>Phone (optional)</span>
-              <input value={vals.phone} onChange={set('phone')} autoComplete="tel" aria-invalid={!!errors.phone} />
-              {errors.phone && <small>{errors.phone}</small>}
-            </label>
-            <label>
-              <span>I am interested in</span>
-              <select value={interest} onChange={(e) => setInterest(e.target.value)}>
-                <option value="">General enquiry</option>
+            <fieldset className="chips">
+              <legend>I would like to</legend>
+              {TOPICS.map((t) => (
+                <button key={t} type="button" className={topic === t ? 'is-on' : ''} aria-pressed={topic === t} onClick={() => setTopic(t)}>
+                  {t}
+                </button>
+              ))}
+            </fieldset>
+            <div className="form__row">
+              <Field id="f-name" label="Full name" err={errors.name}>
+                <input id="f-name" placeholder="Your full name" value={vals.name} onChange={set('name')} autoComplete="name" />
+              </Field>
+              <Field id="f-phone" label="Phone" err={errors.phone}>
+                <input id="f-phone" placeholder="+00 000 000 0000" value={vals.phone} onChange={set('phone')} autoComplete="tel" inputMode="tel" />
+              </Field>
+            </div>
+            <Field id="f-email" label="Email" err={errors.email}>
+              <input id="f-email" type="email" placeholder="you@example.com" value={vals.email} onChange={set('email')} autoComplete="email" />
+            </Field>
+            <Field id="f-int" label="Property of interest">
+              <select id="f-int" value={interest} onChange={(e) => setInterest(e.target.value)}>
+                <option value="">Not sure yet &mdash; advise me</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.name}>
                     {p.name}
                   </option>
                 ))}
-                <option value="Selling my property">Selling my property</option>
-                <option value="Design & build">Design &amp; build</option>
               </select>
-            </label>
-            <label>
-              <span>Message</span>
-              <textarea rows="3" value={vals.message} onChange={set('message')} />
-            </label>
-            <button className="btn btn--cream" disabled={busy}>
-              {busy ? 'Sending…' : 'Send enquiry'}
+            </Field>
+            <div className="form__row">
+              <Field id="f-date" label="Preferred date">
+                <input id="f-date" type="date" min={today} value={vals.date} onChange={set('date')} />
+              </Field>
+              <Field id="f-time" label="Time of day">
+                <select id="f-time" value={vals.time} onChange={set('time')}>
+                  {TIMES.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field id="f-msg" label="Anything we should know?">
+              <textarea id="f-msg" rows="3" placeholder="Budget, must-haves, timeline…" value={vals.message} onChange={set('message')} />
+            </Field>
+            <button className="btn btn--cream form__submit" disabled={busy}>
+              {busy ? 'Sending…' : 'Request viewing'}
             </button>
+            <p className="form__note">We only use your details to arrange your viewing. No spam, ever.</p>
           </>
         )}
       </form>
@@ -948,10 +1032,12 @@ export default function App() {
 
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mobile = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches
+    ScrollTrigger.config({ ignoreMobileResize: true })
     const introDelay = seenIntro() ? 0.2 : 1.5 // wait for the preloader to lift
 
     let lenis = null
-    if (!reduce) {
+    if (!reduce && !mobile) {
       lenis = new Lenis({ lerp: 0.085 })
       lenisRef.current = lenis
       lenis.on('scroll', ScrollTrigger.update)
@@ -968,8 +1054,37 @@ export default function App() {
         scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
       })
 
+      // Scroll-driven construction: pin the scene and scrub the build timeline
+      const consEl = document.querySelector('.cons')
+      if (consEl) {
+        if (reduce) {
+          consState.p = 1
+          consState.onStage && consState.onStage(STAGES.length - 1)
+        } else {
+          let lastStage = -1
+          ScrollTrigger.create({
+            trigger: consEl,
+            start: 'top top',
+            end: mobile ? '+=330%' : '+=450%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              consState.p = self.progress
+              const si = stageOf(self.progress)
+              if (si !== lastStage) {
+                lastStage = si
+                consState.onStage && consState.onStage(si)
+              }
+              const f = consEl.querySelector('.cons__fill')
+              if (f) f.style.transform = `scaleY(${self.progress})`
+            },
+          })
+        }
+      }
+
       // Living wave edges: the clip paths slowly morph
-      if (!reduce) {
+      if (!reduce && !mobile) {
         gsap.to('#wHero path', { attr: { d: WAVES.wHero[1] }, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 })
         gsap.to('#wMid path', { attr: { d: WAVES.wMid[1] }, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 })
       }
@@ -980,7 +1095,7 @@ export default function App() {
           band.querySelectorAll('.band__media img').forEach((img) =>
             gsap.fromTo(
               img,
-              { yPercent: -4, scale: 1.08 },
+              mobile ? { yPercent: -2, scale: 1.04 } : { yPercent: -4, scale: 1.08 },
               {
                 yPercent: 4,
                 scale: 1.0,
@@ -1003,7 +1118,7 @@ export default function App() {
             )
           }
           // Text drifts slightly slower than the page for depth
-          gsap.fromTo(
+          if (!mobile) gsap.fromTo(
             band.querySelector('.band__inner'),
             { y: 50 },
             {
@@ -1134,6 +1249,7 @@ export default function App() {
       <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} solid={solid || menuOpen} />
       <main id="main">
         <Bands />
+        <Construction />
         <Search q={q} setQ={setQ} onSearch={() => setTimeout(() => goTo('#properties'), 60)} />
         <Stats />
         <Services />
@@ -1142,7 +1258,7 @@ export default function App() {
         <Contact interest={interest} setInterest={setInterest} />
       </main>
       <Footer />
-      <Dust />
+      {!window.matchMedia('(max-width: 900px), (pointer: coarse)').matches && <Dust />}
       <div className="grain" aria-hidden="true" />
       <a
         className={'fab' + (menuOpen || open ? ' is-hidden' : '')}

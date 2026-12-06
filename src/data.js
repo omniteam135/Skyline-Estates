@@ -50,7 +50,7 @@ export const properties = [
     beds: 5,
     baths: 5,
     sqft: 5400,
-    img: 'sunset',
+    img: 'l1',
     tag: 'Featured',
     blurb:
       'A sculpted stone-and-glass villa with golden-hour terraces, a private pool and a seamless indoor-outdoor living plan.',
@@ -64,7 +64,7 @@ export const properties = [
     beds: 6,
     baths: 6,
     sqft: 6800,
-    img: 'dusk',
+    img: 'l2',
     tag: 'Exclusive',
     blurb:
       'Floor-to-ceiling glass glows at dusk across this architect-designed residence with panoramic views.',
@@ -78,21 +78,21 @@ export const properties = [
     beds: 5,
     baths: 4,
     sqft: 5100,
-    img: 'pool',
+    img: 'l3',
     tag: 'New',
     blurb:
       'A crisp white contemporary villa wrapped around a resort-style pool and generous outdoor lounge.',
   },
   {
     id: 4,
-    name: 'Palm Crest House',
+    name: 'Olive Court House',
     area: 'Marina Point',
     type: 'villa',
     price: 1980000,
     beds: 4,
     baths: 4,
     sqft: 4200,
-    img: 'palms',
+    img: 'l4',
     tag: 'Move-in ready',
     blurb:
       'Clean modern lines, manicured gardens and a palm-lined approach, minutes from the waterfront.',
@@ -106,7 +106,7 @@ export const properties = [
     beds: 3,
     baths: 2,
     sqft: 2300,
-    img: 'light',
+    img: 'l5',
     tag: 'Featured',
     blurb:
       'Light-filled open-plan living with floor-to-ceiling windows and a warm, minimal material palette.',
@@ -120,7 +120,7 @@ export const properties = [
     beds: 2,
     baths: 2,
     sqft: 1450,
-    img: 'wood',
+    img: 'l6',
     tag: 'Move-in ready',
     blurb:
       'Slatted timber walls, layered seating areas and a calm, boutique-hotel atmosphere.',
@@ -134,7 +134,7 @@ export const properties = [
     beds: 4,
     baths: 3,
     sqft: 3100,
-    img: 'model',
+    img: 'l7',
     tag: 'Completion Q4 2027',
     blurb:
       'Hillside family homes currently under construction, with generous terraces and mountain views.',
@@ -148,7 +148,7 @@ export const properties = [
     beds: 2,
     baths: 2,
     sqft: 1300,
-    img: 'roof',
+    img: 'l8',
     tag: 'Completion Q2 2027',
     blurb:
       'Compact urban residences rising in the heart of the city, with early-buyer pricing available.',

@@ -1419,3 +1419,288 @@ em {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Contact v2 ---------- */
+.form {
+  background: rgba(245, 239, 230, 0.04);
+  border: 1px solid var(--hair);
+  padding: clamp(20px, 3vw, 40px);
+  gap: 1.1rem;
+}
+.form .field {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.form .field > label {
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.form .field input,
+.form .field select,
+.form .field textarea {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hair);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  border-radius: 2px;
+}
+.form .field input::placeholder,
+.form .field textarea::placeholder {
+  color: rgba(245, 239, 230, 0.35);
+}
+.form .field input:focus,
+.form .field select:focus,
+.form .field textarea:focus {
+  border-color: var(--sand);
+  box-shadow: 0 0 0 3px rgba(217, 183, 143, 0.16);
+}
+.form .has-error input {
+  border-color: #e58b6d;
+}
+.form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+}
+.chips {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chips legend {
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+}
+.chips button {
+  flex: 1 1 0;
+  min-width: 70px;
+  padding: 0.7rem 0.9rem;
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid var(--hair);
+  font: inherit;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.chips button.is-on {
+  background: var(--sand);
+  color: var(--ink);
+  border-color: var(--sand);
+}
+.form__submit {
+  width: 100%;
+}
+.form__note {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  text-align: center;
+}
+.form__tick {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sand);
+  border-radius: 50%;
+  color: var(--sand);
+  font-size: 1.4rem;
+}
+.contact__info {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 1.6rem;
+  display: grid;
+  gap: 0.9rem;
+}
+.contact__info li {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--cream);
+}
+.contact__info span {
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.contact__steps {
+  list-style: none;
+  padding: 1.2rem 0 0;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  gap: 0.6rem;
+  color: var(--sand);
+}
+.contact__steps b {
+  font-family: var(--serif);
+  color: var(--gold);
+  margin-right: 0.6rem;
+}
+
+/* ---------- Construction scene ---------- */
+.cons {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 70% 40%, #4a3122 0%, #2b1b14 60%, #1c100b 100%);
+  color: var(--cream);
+}
+.cons__canvas,
+.cons__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cons__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(28, 16, 11, 0.78) 0%, rgba(28, 16, 11, 0.25) 45%, transparent 70%);
+}
+.cons__caption {
+  position: absolute;
+  left: clamp(20px, 6vw, 96px);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 440px;
+  z-index: 2;
+}
+.cons__title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  line-height: 1.05;
+  margin: 0.6rem 0 1rem;
+  animation: consIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cons__text {
+  color: var(--sand);
+  line-height: 1.7;
+  animation: consIn 0.8s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cons__hint {
+  margin-top: 2rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+@keyframes consIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.cons__rail {
+  position: absolute;
+  right: clamp(16px, 3vw, 48px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 1.4rem;
+  border-left: 1px solid var(--hair);
+}
+.cons__rail li {
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.4;
+  transition: opacity 0.4s;
+  position: relative;
+}
+.cons__rail li.is-on {
+  opacity: 1;
+  color: var(--sand);
+}
+.cons__rail li::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 0.35em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1px solid var(--sand);
+}
+.cons__rail li.is-on::before {
+  background: var(--sand);
+}
+.cons__fill {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--sand);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+/* ---------- Mobile polish ---------- */
+html,
+body {
+  overflow-x: clip;
+}
+@media (max-width: 900px) {
+  .grain {
+    display: none;
+  }
+  .contact {
+    grid-template-columns: 1fr;
+  }
+  .cons__shade {
+    background: linear-gradient(0deg, rgba(28, 16, 11, 0.92) 0%, rgba(28, 16, 11, 0.4) 38%, transparent 62%);
+  }
+  .cons__caption {
+    top: auto;
+    bottom: 84px;
+    transform: none;
+    right: 20px;
+    max-width: none;
+  }
+  .cons__title {
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    margin: 0.3rem 0 0.5rem;
+  }
+  .cons__text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .cons__hint,
+  .cons__rail span {
+    display: none;
+  }
+  .cons__rail {
+    right: 12px;
+    top: 90px;
+    transform: none;
+    gap: 0.9rem;
+  }
+  .band {
+    min-height: 100svh;
+  }
+}
+@media (max-width: 560px) {
+  .form__row {
+    grid-template-columns: 1fr;
+  }
+}
