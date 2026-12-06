@@ -344,7 +344,7 @@ function Bands() {
   return (
     <div className="bands">
       <Band
-        id="top"
+        id="story"
         img="sketch"
         alt="Architectural blueprints with drafting pencils and a ruler"
         variant="hero"
@@ -450,7 +450,10 @@ function Construction() {
       consState.onStage = null
     }
   }, [])
-  const st = STAGES[stage]
+  const hero = stage === 0
+  const st = hero
+    ? { title: 'From Vision to Reality', text: 'We find, design and build homes that connect people, nature and modern living. Scroll to watch one rise from an empty plot.' }
+    : STAGES[stage]
   const fallback = <img className="cons__fallback" src="images/build-site.jpg" alt="A luxury home under construction" />
   return (
     <section className="cons" id="construction" ref={ref} aria-label="Construction process">
@@ -464,7 +467,7 @@ function Construction() {
       <div className="cons__shade" />
       <div className="cons__caption">
         <p className="eyebrow">
-          Stage {String(stage + 1).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}
+          {hero ? 'Real estate & architecture' : `Stage ${String(stage + 1).padStart(2, '0')} / ${String(STAGES.length).padStart(2, '0')}`}
         </p>
         <h2 key={stage} className="cons__title">
           {st.title}
@@ -472,6 +475,13 @@ function Construction() {
         <p key={'t' + stage} className="cons__text">
           {st.text}
         </p>
+        {hero && (
+          <div className="cta-row">
+            <button className="btn btn--cream" onClick={() => goTo('#properties')}>
+              Explore Properties
+            </button>
+          </div>
+        )}
         <p className="cons__hint">Scroll to build</p>
       </div>
       <ol className="cons__rail" aria-hidden="true">
@@ -1248,8 +1258,8 @@ export default function App() {
       <WaveDefs />
       <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} solid={solid || menuOpen} />
       <main id="main">
-        <Bands />
         <Construction />
+        <Bands />
         <Search q={q} setQ={setQ} onSearch={() => setTimeout(() => goTo('#properties'), 60)} />
         <Stats />
         <Services />
