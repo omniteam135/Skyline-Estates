@@ -15,6 +15,17 @@ const IDS = {
 export const src = (key, w = 1600, q = 85) =>
   `https://images.unsplash.com/photo-${IDS[key]}?auto=format&fit=crop&w=${w}&q=${q}`
 
+// Drop your own HD photos into public/images/ using these names and they replace
+// the Unsplash fallbacks automatically (see public/images/README.md).
+export const LOCAL = {
+  sketch: 'hero-sketch',
+  model: 'process-model',
+  roof: 'build-site',
+  dusk: 'result-villa',
+}
+export const localSrc = (key) =>
+  LOCAL[key] ? `${import.meta.env.BASE_URL}images/${LOCAL[key]}.jpg` : null
+
 export const srcSet = (key) =>
   [800, 1400, 2200].map((w) => `${src(key, w)} ${w}w`).join(', ')
 

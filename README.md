@@ -4,8 +4,9 @@ A 3D, scroll-animated, dynamic real estate website (concept demo).
 
 ## Features
 
-- **Cinematic layered photo bands** (sketch → model → build → result) with morphing wavy edges, a warm golden-hour grade and film grain
-- **Depth and 3D feel**: multi-layer parallax, blurred olive-branch foreground that reacts to the mouse, floating golden dust, tilting property cards
+- **Cinematic layered photo bands** (sketch → model → build → result) with morphing wavy edges and film grain
+- **Blueprint-to-render**: the pencil sketch wipes away on scroll to reveal the finished architectural model
+- **Depth and 3D feel**: multi-layer parallax, floating golden dust, tilting property cards
 - **Scroll animation**: GSAP ScrollTrigger (masked title reveals, parallax, counters) with Lenis smooth scrolling
 - **Dynamic listings**: filter by type, sort by price, save favourites (kept in `localStorage`), and open a details modal
 - **Working enquiry form** with validation (demo: it does not send anywhere yet, see below)
@@ -33,5 +34,5 @@ npm run preview  # preview the production build
 
 - All listings, names, prices and contact details are **placeholders**.
 - The enquiry form is a front-end demo. To receive enquiries, connect `submit()` in `Contact` (`src/App.jsx`) to your backend or an email/form service.
-- Photos are hotlinked from Unsplash (free licence); photographers are credited in the footer.
+- The four hero photos live in `public/images/` (see the README there). Property cards use free Unsplash photos, credited in the footer.
 - Layout and visual direction are inspired by an architecture-studio design reference supplied by the client.
