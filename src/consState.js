@@ -16,3 +16,11 @@ export const stageOf = (p) => {
   for (let i = 0; i < STAGES.length; i++) if (p >= STAGES[i].at) s = i
   return s
 }
+
+// Interior tour (scroll-scrubbed clips in public/videos/tour/1..N.mp4)
+export const tourState = { p: 0, onRoom: null, st: null }
+export const ROOMS = [
+  { name: 'Arrival', floor: 'Entrance', text: 'A stone-clad entry framed by olive trees leads to a solid timber door.' },
+  { name: 'Living room', floor: 'Ground floor', text: 'Herringbone oak, soft linen and floor-to-ceiling light.' },
+  { name: 'Terrace & pool', floor: 'Garden level', text: 'Glass opens fully to the terrace, the pool and the skyline beyond.' },
+]
