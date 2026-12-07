@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { consState, STAGES, stageOf } from './consState.js'
+import { consState, STAGES, stageOf, tourState, ROOMS } from './consState.js'
 import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -389,10 +389,71 @@ function Bands() {
   )
 }
 
+// Optional scroll-scrubbed stage clips: drop files into public/videos/stages/01.mp4 ... 07.mp4
+function StageVideos({ count }) {
+  const refs = useRef([])
+  useEffect(() => {
+    let raf
+    const tick = () => {
+      const p = consState.p
+      const idx = stageOf(p)
+      const from = STAGES[idx].at
+      const to = STAGES[idx + 1] ? STAGES[idx + 1].at : 1
+      const local = Math.min(1, Math.max(0, (p - from) / (to - from)))
+      refs.current.forEach((v, i) => {
+        if (!v) return
+        v.style.opacity = i === idx ? 1 : 0
+        if (i === idx && v.duration) {
+          const t = local * (v.duration - 0.08)
+          if (Math.abs(v.currentTime - t) > 0.04) v.currentTime = t
+        }
+      })
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <div className="cons__videos">
+      {Array.from({ length: count }, (_, i) => (
+        <video
+          key={i}
+          ref={(el) => (refs.current[i] = el)}
+          src={`videos/stages/0${i + 1}.mp4`}
+          muted
+          playsInline
+          preload="auto"
+          tabIndex={-1}
+        />
+      ))}
+    </div>
+  )
+}
+
 function Construction() {
   const ref = useRef(null)
   const [active, setActive] = useState(false)
   const [stage, setStage] = useState(0)
+  const [clips, setClips] = useState(0)
+  useEffect(() => {
+    let dead = false
+    ;(async () => {
+      let n = 0
+      for (let i = 1; i <= STAGES.length; i++) {
+        try {
+          const r = await fetch(`videos/stages/0${i}.mp4`, { method: 'HEAD' })
+          if (!r.ok || !(r.headers.get('content-type') || '').includes('video')) break
+          n = i
+        } catch {
+          break
+        }
+      }
+      if (!dead) setClips(n)
+    })()
+    return () => {
+      dead = true
+    }
+  }, [])
   useEffect(() => {
     consState.onStage = setStage
     const el = ref.current
@@ -411,7 +472,8 @@ function Construction() {
   return (
     <section className="cons" id="construction" ref={ref} aria-label="Construction process">
       <div className="cons__canvas" aria-hidden="true">
-        {active || stage ? (
+        {clips > 0 && <StageVideos count={clips} />}
+        {clips === 0 && (active || stage) ? (
           <Suspense fallback={null}>
             <ConstructionScene active={active} fallback={fallback} />
           </Suspense>
@@ -445,6 +507,77 @@ function Construction() {
         ))}
         <i className="cons__fill" />
       </ol>
+    </section>
+  )
+}
+
+function Tour() {
+  const refs = useRef([])
+  const [room, setRoom] = useState(0)
+  useEffect(() => {
+    tourState.onRoom = setRoom
+    let raf
+    const N = ROOMS.length
+    const tick = () => {
+      const p = tourState.p
+      const idx = Math.min(N - 1, Math.floor(p * N))
+      const local = Math.min(1, Math.max(0, p * N - idx))
+      refs.current.forEach((v, i) => {
+        if (!v) return
+        v.style.opacity = i === idx ? 1 : 0
+        if (i === idx && v.duration) {
+          const t = local * (v.duration - 0.08)
+          if (Math.abs(v.currentTime - t) > 0.04) v.currentTime = t
+        }
+      })
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      tourState.onRoom = null
+    }
+  }, [])
+  const jump = (i) => {
+    const st = tourState.st
+    if (!st) return
+    const y = st.start + ((i + 0.02) / ROOMS.length) * (st.end - st.start)
+    if (lenisRef.current) lenisRef.current.scrollTo(y)
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+  const r = ROOMS[room]
+  return (
+    <section className="tour" id="tour" aria-label="Inside the home">
+      <div className="tour__videos" aria-hidden="true">
+        {ROOMS.map((x, i) => (
+          <video
+            key={x.name}
+            ref={(el) => (refs.current[i] = el)}
+            src={`videos/tour/${i + 1}.mp4`}
+            muted
+            playsInline
+            preload="auto"
+            tabIndex={-1}
+          />
+        ))}
+      </div>
+      <div className="tour__shade" />
+      <div className="tour__top">
+        <p className="eyebrow">Inside the home</p>
+      </div>
+      <div className="tour__label">
+        <small>{r.floor}</small>
+        <h2 key={room}>{r.name}</h2>
+        <p key={'p' + room}>{r.text}</p>
+      </div>
+      <nav className="tour__nav" aria-label="Rooms">
+        {ROOMS.map((x, i) => (
+          <button key={x.name} className={i === room ? 'is-on' : ''} onClick={() => jump(i)}>
+            {x.name}
+          </button>
+        ))}
+      </nav>
+      <i className="tour__bar" />
     </section>
   )
 }
@@ -1077,6 +1210,30 @@ export default function App() {
         }
       }
 
+      // Interior tour: pinned, clips scrubbed by scroll
+      const tourEl = document.querySelector('.tour')
+      if (tourEl && !reduce) {
+        let lastRoom = -1
+        tourState.st = ScrollTrigger.create({
+          trigger: tourEl,
+          start: 'top top',
+          end: mobile ? '+=300%' : '+=420%',
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            tourState.p = self.progress
+            const ri = Math.min(ROOMS.length - 1, Math.floor(self.progress * ROOMS.length))
+            if (ri !== lastRoom) {
+              lastRoom = ri
+              tourState.onRoom && tourState.onRoom(ri)
+            }
+            const b = tourEl.querySelector('.tour__bar')
+            if (b) b.style.transform = `scaleX(${self.progress})`
+          },
+        })
+      }
+
       // Living wave edges: the clip paths slowly morph
       if (!reduce && !mobile) {
       }
@@ -1206,6 +1363,7 @@ export default function App() {
       <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} solid={solid || menuOpen} />
       <main id="main">
         <Construction />
+        <Tour />
         <Bands />
         <Search q={q} setQ={setQ} onSearch={() => setTimeout(() => goTo('#properties'), 60)} />
         <Stats />
