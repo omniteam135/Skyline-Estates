@@ -538,6 +538,12 @@ function Tour() {
       tourState.onRoom = null
     }
   }, [])
+  const navRef = useRef(null)
+  useEffect(() => {
+    const nav = navRef.current
+    const on = nav && nav.querySelector('.is-on')
+    if (on) nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' })
+  }, [room])
   const jump = (i) => {
     const st = tourState.st
     if (!st) return
@@ -570,7 +576,7 @@ function Tour() {
         <h2 key={room}>{r.name}</h2>
         <p key={'p' + room}>{r.text}</p>
       </div>
-      <nav className="tour__nav" aria-label="Rooms">
+      <nav className="tour__nav" aria-label="Rooms" ref={navRef}>
         {ROOMS.map((x, i) => (
           <button key={x.name} className={i === room ? 'is-on' : ''} onClick={() => jump(i)}>
             {x.name}

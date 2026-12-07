@@ -2159,3 +2159,24 @@ body {
     padding: 0.5rem 0.8rem;
   }
 }
+
+@media (max-width: 900px) {
+  .tour__nav {
+    bottom: 92px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 20px;
+  }
+  .tour__nav::-webkit-scrollbar {
+    display: none;
+  }
+  .tour__nav button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .tour__label {
+    bottom: 150px;
+  }
+}

@@ -22,5 +22,7 @@ export const tourState = { p: 0, onRoom: null, st: null }
 export const ROOMS = [
   { name: 'Arrival', floor: 'Entrance', text: 'A stone-clad entry framed by olive trees leads to a solid timber door.' },
   { name: 'Living room', floor: 'Ground floor', text: 'Herringbone oak, soft linen and floor-to-ceiling light.' },
+  { name: 'Dining & kitchen', floor: 'Ground floor', text: 'A marble island and a long dining table open onto the garden.' },
   { name: 'Terrace & pool', floor: 'Garden level', text: 'Glass opens fully to the terrace, the pool and the skyline beyond.' },
+  { name: 'Master bedroom', floor: 'First floor', text: 'A calm suite in olive and cream, with the garden at every window.' },
 ]
