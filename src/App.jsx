@@ -238,19 +238,19 @@ function BandPhoto({ img, alt, eager }) {
   )
 }
 
-function Band({ id, img, alt, variant, align = 'left', eager = false, wipe, foliage, children }) {
+function Band({ id, img, alt, n, align = 'left', pos = '50% 50%', children }) {
   return (
-    <section id={id} className={`band band--${variant} band--${align}`}>
+    <section id={id} className={`band band--mid band--${align}`}>
       <div className="band__media">
-        <BandPhoto img={img} alt={alt} eager={eager} />
-        {wipe && (
-          <div className="band__wipe">
-            <BandPhoto img={wipe.img} alt={wipe.alt} />
-          </div>
-        )}
+        <BandPhoto img={img} alt={alt} />
       </div>
       <div className="band__shade" />
-      <div className="band__inner">{children}</div>
+      <div className="band__inner">
+        <p className="chapter__n">
+          <b>{String(n).padStart(2, '0')}</b> <i /> 04
+        </p>
+        {children}
+      </div>
     </section>
   )
 }
@@ -262,10 +262,10 @@ const STEPS = [
 ]
 
 const SERVICES = [
-  { title: 'Buy', text: 'Hand-picked residences matched to how you live, with honest guidance from first viewing to the keys.' },
-  { title: 'Sell', text: 'Cinematic presentation, considered pricing and a global network of qualified buyers.' },
-  { title: 'Design & Build', text: 'Architecture, interiors and construction, managed under one roof.' },
-  { title: 'Manage', text: 'Lettings, maintenance and reporting so your investment simply performs.' },
+  { title: 'Buy', img: 'l2', text: 'Hand-picked residences matched to how you live, with honest guidance from first viewing to the keys.', tags: ['Search', 'Negotiation', 'Handover'] },
+  { title: 'Sell', img: 'l1', text: 'Cinematic presentation, considered pricing and a global network of qualified buyers.', tags: ['Valuation', 'Styling', 'Marketing'] },
+  { title: 'Design & Build', img: 'l8', text: 'Architecture, interiors and construction, managed under one roof.', tags: ['Architecture', 'Interiors', 'Construction'] },
+  { title: 'Manage', img: 'l3', text: 'Lettings, maintenance and reporting so your investment simply performs.', tags: ['Lettings', 'Care', 'Reporting'] },
 ]
 
 const STATS = [
@@ -343,51 +343,19 @@ function Nav({ favCount, menuOpen, setMenuOpen, solid }) {
 function Bands() {
   return (
     <div className="bands">
-      <Band
-        id="story"
-        img="sketch"
-        alt="Architectural blueprints with drafting pencils and a ruler"
-        variant="hero"
-        eager
-        foliage={
-          <>
-            <Foliage seed={3} count={34} blur={5} depth={26} className="fol--tr" />
-            <Foliage seed={8} count={22} blur={1.6} depth={12} className="fol--bl" />
-          </>
-        }
-      >
-        <p className="eyebrow">Real estate &amp; architecture</p>
-        <Title as="h1" lines={['From', 'Vision to', <em key="r">Reality</em>]} />
-        <p className="lead">
-          We find, design and deliver homes that connect people, nature and modern living.
-        </p>
-        <div className="cta-row">
-          <button className="btn btn--cream" onClick={() => goTo('#properties')}>
-            Explore Properties
-          </button>
-          <button className="btn-play" onClick={() => goTo('#construction')}>
-            <span className="btn-play__icon" aria-hidden="true">&#9654;</span> Watch Our Story
-          </button>
-        </div>
-        <div className="scroll-hint" aria-hidden="true">
-          <span>Scroll</span>
-          <i />
-        </div>
+      <Band id="story" n={1} img="sketch" alt="Architectural sketch of a modern stone and glass house">
+        <p className="eyebrow">Concept</p>
+        <Title lines={['Every home', 'starts as a', <em key="r">sketch</em>]} />
+        <p className="lead">We listen first, then draw: light, proportion and the way you live shape every line.</p>
+        <button className="btn btn--cream" onClick={() => goTo('#contact')}>
+          Start a project
+        </button>
       </Band>
 
-      <Band
-        id="process"
-        img="model"
-        alt="Architectural scale model of a modern house with olive trees"
-        variant="mid"
-        wipe={{ img: 'sketch', alt: 'Architect pencil sketch of the same house' }}
-        foliage={<Foliage seed={5} count={26} blur={3} depth={18} className="fol--tl" />}
-      >
-        <p className="eyebrow">The process</p>
+      <Band id="process" n={2} img="model" align="right" alt="Architectural scale model of a modern house with olive trees">
+        <p className="eyebrow">Design</p>
         <Title lines={['Design', '& Develop']} />
-        <p className="lead">
-          A collaborative journey from concept and planning to refined, build-ready design.
-        </p>
+        <p className="lead">A collaborative journey from concept and planning to refined, build-ready design.</p>
         <ol className="steps">
           {STEPS.map((s) => (
             <li key={s.title}>
@@ -400,32 +368,17 @@ function Bands() {
         </ol>
       </Band>
 
-      <Band
-        id="build"
-        img="roof"
-        alt="A luxury home under construction"
-        variant="mid"
-        align="right"
-        foliage={<Foliage seed={11} count={30} blur={6} depth={30} className="fol--bl fol--big" />}
-      >
-        <p className="eyebrow">The build</p>
+      <Band id="build" n={3} img="roof" alt="A luxury home under construction with scaffolding">
+        <p className="eyebrow">Build</p>
         <Title lines={['Bringing', 'Design to', <em key="l">Life</em>]} />
-        <p className="lead">
-          Precision, quality and attention to every detail at every stage of construction.
-        </p>
+        <p className="lead">Precision, quality and attention to every detail at every stage of construction.</p>
         <button className="btn btn--ghost" onClick={() => goTo('#services')}>
           Our Services <span aria-hidden="true">&rarr;</span>
         </button>
       </Band>
 
-      <Band
-        id="result"
-        img="dusk"
-        alt="A modern luxury house glowing at dusk"
-        variant="mid"
-        foliage={<Foliage seed={17} count={32} blur={4} depth={22} className="fol--tr fol--flip" />}
-      >
-        <p className="eyebrow">The result</p>
+      <Band id="result" n={4} img="dusk" align="right" alt="A modern luxury house glowing at dusk">
+        <p className="eyebrow">Result</p>
         <Title lines={['Spaces', 'That ', <em key="i">Inspire</em>]} />
         <p className="lead">Timeless architecture for modern living.</p>
         <button className="btn btn--cream" onClick={() => goTo('#properties')}>
@@ -528,9 +481,22 @@ function Services() {
       <div className="services">
         {SERVICES.map((s, i) => (
           <article key={s.title} className="service reveal">
-            <span className="service__n">0{i + 1}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
+            <div className="service__media">
+              <img src={`images/listings/${s.img}.jpg`} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div className="service__body">
+              <span className="service__n">0{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <ul className="service__tags">
+                {s.tags.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <button className="service__link" onClick={() => goTo('#contact')}>
+                Enquire <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </article>
         ))}
       </div>
@@ -634,6 +600,24 @@ function Search({ q, setQ, onSearch }) {
         </label>
         <button className="btn btn--cream">Search homes</button>
       </form>
+    </section>
+  )
+}
+
+function Cta() {
+  return (
+    <section className="cta">
+      <div className="cta__media">
+        <img src="images/result-villa.jpg" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div className="cta__inner reveal">
+        <p className="eyebrow">Your next chapter</p>
+        <Title lines={['Ready to find', <em key="c">your home?</em>]} />
+        <p className="lead">Tell us how you want to live. We will bring the right residences to you.</p>
+        <button className="btn btn--cream" onClick={() => goTo('#contact')}>
+          Book a private viewing
+        </button>
+      </div>
     </section>
   )
 }
@@ -1095,8 +1079,6 @@ export default function App() {
 
       // Living wave edges: the clip paths slowly morph
       if (!reduce && !mobile) {
-        gsap.to('#wHero path', { attr: { d: WAVES.wHero[1] }, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-        gsap.to('#wMid path', { attr: { d: WAVES.wMid[1] }, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 })
       }
 
       if (!reduce) {
@@ -1114,41 +1096,16 @@ export default function App() {
               },
             ),
           )
-          // Blueprint-to-render: the pencil sketch wipes away to reveal the finished model
-          const wipe = band.querySelector('.band__wipe')
-          if (wipe) {
-            gsap.fromTo(
-              wipe,
-              { clipPath: 'inset(0% 0% 0% 0%)' },
-              {
-                clipPath: 'inset(0% 0% 0% 100%)',
-                ease: 'none',
-                scrollTrigger: { trigger: band, start: 'top 55%', end: 'center 25%', scrub: 0.7 },
-              },
-            )
-          }
-          // Text drifts slightly slower than the page for depth
-          if (!mobile) gsap.fromTo(
-            band.querySelector('.band__inner'),
-            { y: 50 },
+          // Photo opens up from a framed inset to full-bleed as the chapter arrives
+          gsap.fromTo(
+            band.querySelector('.band__media'),
+            { clipPath: 'inset(7% 4% 7% 4% round 22px)' },
             {
-              y: -50,
+              clipPath: 'inset(0% 0% 0% 0% round 0px)',
               ease: 'none',
-              scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+              scrollTrigger: { trigger: band, start: 'top 90%', end: 'top 25%', scrub: 0.5 },
             },
           )
-          // Foliage layers move faster than the photo
-          band.querySelectorAll('.fol').forEach((f, i) => {
-            gsap.fromTo(
-              f,
-              { y: -70 - i * 20 },
-              {
-                y: 90 + i * 30,
-                ease: 'none',
-                scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-              },
-            )
-          })
         })
 
         // Masked line reveals for every title
@@ -1158,20 +1115,12 @@ export default function App() {
             duration: 1.25,
             ease: 'expo.out',
             stagger: 0.12,
-            delay: t.closest('.band--hero') ? introDelay : 0,
+            delay: 0,
             scrollTrigger: { trigger: t, start: 'top 90%', once: true },
           })
         })
 
-        gsap.from('.band--hero .eyebrow, .band--hero .lead, .band--hero .cta-row', {
-          y: 26,
-          opacity: 0,
-          duration: 1.1,
-          ease: 'power3.out',
-          stagger: 0.14,
-          delay: introDelay + 0.5,
-        })
-        gsap.utils.toArray('.band:not(.band--hero) .eyebrow, .band:not(.band--hero) .lead, .band:not(.band--hero) .steps li, .band:not(.band--hero) .btn').forEach((el) => {
+        gsap.utils.toArray('.band .eyebrow, .band .lead, .band .steps li, .band .btn, .chapter__n').forEach((el) => {
           gsap.from(el, {
             y: 30,
             opacity: 0,
@@ -1191,8 +1140,6 @@ export default function App() {
           })
         })
 
-        // Hero entrance: photo settles in
-        gsap.from('.band--hero .band__media', { opacity: 0, duration: 1.8, ease: 'power2.out' })
       }
 
       gsap.utils.toArray('.count').forEach((el) => {
@@ -1265,6 +1212,7 @@ export default function App() {
         <Services />
         <Why />
         <Properties q={q} setQ={setQ} favs={favs} onFav={toggleFav} onOpen={setOpen} />
+        <Cta />
         <Contact interest={interest} setInterest={setInterest} />
       </main>
       <Footer />

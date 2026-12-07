@@ -1,6 +1,7 @@
 import { Component, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { consState } from './consState.js'
 
@@ -32,6 +33,7 @@ function buildParts() {
   const plaster = []
   const furn = []
   const lawn = []
+  const frame = []
 
   const COL1 = [-5.5, -1.8, 1.8, 5.5]
   const COL2 = [-1.8, 1.8, 5.5]
@@ -262,7 +264,27 @@ function buildParts() {
   lawn.push({ p: [8.1, 0, 0], s: [1.6, 0.07, 10.4], a: 0.88, b: 0.95, mode: 'grow' })
   lawn.push({ p: [0, 0, 8.9], s: [17, 0.07, 1.4], a: 0.9, b: 0.96, mode: 'grow' })
 
-  return { concrete, stone, timber, steel, scaff, sand, glass, deck, water, plaster, furn, lawn }
+  // dark metal window frames around every glass pane
+  glass.slice().forEach((g) => {
+    const [x, y, z] = g.p
+    const [w, h, d] = g.s
+    const a = g.a + 0.02
+    const b = g.b + 0.03
+    const T = 0.09
+    if (d < 0.1) {
+      frame.push({ p: [x - w / 2, y, z], s: [T, h, 0.12], a, b, mode: 'grow' })
+      frame.push({ p: [x + w / 2, y, z], s: [T, h, 0.12], a, b, mode: 'grow' })
+      frame.push({ p: [x, y, z], s: [T * 0.6, h, 0.1], a, b, mode: 'grow' })
+      frame.push({ p: [x, y + h, z], s: [w, T, 0.12], r: [0, 0, 0], a, b, mode: 'grow' })
+      frame.push({ p: [x, y, z], s: [w, T, 0.12], a, b, mode: 'grow' })
+    } else {
+      frame.push({ p: [x, y, z - d / 2], s: [0.12, h, T], a, b, mode: 'grow' })
+      frame.push({ p: [x, y, z + d / 2], s: [0.12, h, T], a, b, mode: 'grow' })
+      frame.push({ p: [x, y + h, z], s: [0.12, T, d], a, b, mode: 'grow' })
+      frame.push({ p: [x, y, z], s: [0.12, T, d], a, b, mode: 'grow' })
+    }
+  })
+  return { concrete, stone, timber, steel, scaff, sand, glass, deck, water, plaster, furn, lawn, frame }
 }
 const PARTS = buildParts()
 
@@ -378,15 +400,16 @@ function Tree({ pos, s = 1, a }) {
     const cols = ['#7b8a62', '#8d9a74', '#6c7b55', '#98a37e', '#74835c']
     return Array.from({ length: 9 }, (_, i) => {
       const r = 0.55 + noise(i + a * 50) * 0.5
-      const geo = new THREE.IcosahedronGeometry(r, 3)
+      const geo = new THREE.IcosahedronGeometry(r, 4)
       const v = geo.attributes.position
       for (let j = 0; j < v.count; j++) {
-        const f = 1 + (noise(j * 3.7 + i) - 0.5) * 0.28
+        const f = 1 + (noise(Math.floor(j / 3) * 3.7 + i) - 0.5) * 0.12
         v.setXYZ(j, v.getX(j) * f, v.getY(j) * f * 0.8, v.getZ(j) * f)
       }
-      geo.computeVertexNormals()
+      const smooth = mergeVertices(geo, 1e-3)
+      smooth.computeVertexNormals()
       return {
-        geo,
+        geo: smooth,
         pos: [(noise(i * 2.1) - 0.5) * 1.7, 2.0 + noise(i * 5.3) * 1.0, (noise(i * 7.7) - 0.5) * 1.5],
         color: cols[i % cols.length],
       }
@@ -423,25 +446,18 @@ function Glow() {
   const a = useRef()
   const b = useRef()
   const light = useRef()
+  const light2 = useRef()
   const spot = useRef()
   useFrame(() => {
     const k = seg(live.p, 0.88, 0.98)
-    if (a.current) a.current.material.opacity = k * 0.5
-    if (b.current) b.current.material.opacity = k * 0.5
-    if (light.current) light.current.intensity = k * 38
+    if (light2.current) light2.current.intensity = k * 60
+    if (light.current) light.current.intensity = k * 70
     if (spot.current) spot.current.intensity = k * 2.2
   })
   return (
     <>
-      <mesh ref={a} position={[0, 1.9, 2.4]}>
-        <planeGeometry args={[10.6, 2.5]} />
-        <meshBasicMaterial color="#ffc27a" transparent opacity={0} toneMapped={false} depthWrite={false} />
-      </mesh>
-      <mesh ref={b} position={[3.4, 5.1, 2.4]}>
-        <planeGeometry args={[7.4, 2.1]} />
-        <meshBasicMaterial color="#ffc98a" transparent opacity={0} toneMapped={false} depthWrite={false} />
-      </mesh>
-      <pointLight ref={light} position={[0, 2.4, 1.2]} color="#ffb765" intensity={0} distance={16} decay={2} />
+      <pointLight position={[3.4, 4.9, 0.4]} color="#ffb765" intensity={0} distance={12} decay={2} ref={light2} />
+      <pointLight ref={light} position={[-2.5, 2.2, 0.8]} color="#ffb765" intensity={0} distance={16} decay={2} />
       <pointLight ref={spot} position={[0, 1.2, 8]} color="#6fd0d6" intensity={0} distance={9} decay={2} />
     </>
   )
@@ -518,6 +534,31 @@ function Env() {
   return null
 }
 
+function Sky() {
+  const { scene } = useThree()
+  useEffect(() => {
+    const c = document.createElement('canvas')
+    c.width = 4
+    c.height = 512
+    const g = c.getContext('2d')
+    const gr = g.createLinearGradient(0, 0, 0, 512)
+    gr.addColorStop(0, '#2d2a45')
+    gr.addColorStop(0.45, '#7a5a63')
+    gr.addColorStop(0.75, '#d99a72')
+    gr.addColorStop(1, '#f2c690')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 4, 512)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    scene.background = t
+    return () => {
+      scene.background = null
+      t.dispose()
+    }
+  }, [scene])
+  return null
+}
+
 function World() {
   const wood = useWoodTexture()
   const conc = useConcreteTexture()
@@ -539,7 +580,7 @@ function World() {
 
   return (
     <>
-      <fog attach="fog" args={['#2b1b14', 60, 140]} />
+      <fog attach="fog" args={['#c98f6c', 45, 110]} />
       <hemisphereLight args={['#dfe6ef', '#6b4a33', 0.55]} />
       <directionalLight
         castShadow
@@ -559,16 +600,17 @@ function World() {
       <directionalLight position={[-10, 6, -8]} intensity={0.55} color="#9fb4c8" />
 
       <Env />
+      <Sky />
       <Rig />
 
       {/* ground: a soft disc of earth plus the cleared building plot */}
       <mesh rotation-x={-Math.PI / 2} position-y={-0.03} receiveShadow>
         <circleGeometry args={[26, 64]} />
-        <meshStandardMaterial color="#8d6c4a" roughness={1} alphaMap={groundAlpha} transparent />
+        <meshStandardMaterial color="#5f5a3e" roughness={1} alphaMap={groundAlpha} transparent />
       </mesh>
       <mesh position={[0, -0.01, 0]} receiveShadow>
         <boxGeometry args={[16.6, 0.04, 11]} />
-        <meshStandardMaterial color="#a98458" roughness={1} />
+        <meshStandardMaterial color="#b6a283" roughness={1} />
       </mesh>
 
       <Inst parts={PARTS.sand} geo={BOX}>
@@ -603,6 +645,9 @@ function World() {
       </Inst>
       <Inst parts={PARTS.lawn} geo={BOX}>
         <meshStandardMaterial color="#7f9158" roughness={1} />
+      </Inst>
+      <Inst parts={PARTS.frame} geo={BOX}>
+        <meshStandardMaterial color="#1f1a17" metalness={0.8} roughness={0.35} />
       </Inst>
       <Inst parts={PARTS.glass} geo={BOX}>
         <meshStandardMaterial
