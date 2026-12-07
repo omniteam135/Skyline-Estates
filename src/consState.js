@@ -25,4 +25,6 @@ export const ROOMS = [
   { name: 'Dining & kitchen', floor: 'Ground floor', text: 'A marble island and a long dining table open onto the garden.' },
   { name: 'Terrace & pool', floor: 'Garden level', text: 'Glass opens fully to the terrace, the pool and the skyline beyond.' },
   { name: 'Master bedroom', floor: 'First floor', text: 'A calm suite in olive and cream, with the garden at every window.' },
+  { name: 'Spa bathroom', floor: 'First floor', text: 'Honed marble, a freestanding bath and glass screens that open to the trees.' },
+  { name: 'Evening', floor: 'Exterior', text: 'At dusk the stone facade, olive garden and warm interior light come alive.' },
 ]
