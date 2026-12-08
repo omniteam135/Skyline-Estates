@@ -2,7 +2,8 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { consState, STAGES, stageOf, tourState, ROOMS } from './consState.js'
+import { consState, STAGES, stageOf } from './consState.js'
+import Tour from './Tour.jsx'
 import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -264,8 +265,8 @@ const STEPS = [
 const SERVICES = [
   { title: 'Buy', img: 'l2', text: 'Hand-picked residences matched to how you live, with honest guidance from first viewing to the keys.', tags: ['Search', 'Negotiation', 'Handover'] },
   { title: 'Sell', img: 'l1', text: 'Cinematic presentation, considered pricing and a global network of qualified buyers.', tags: ['Valuation', 'Styling', 'Marketing'] },
-  { title: 'Design & Build', img: 'l8', text: 'Architecture, interiors and construction, managed under one roof.', tags: ['Architecture', 'Interiors', 'Construction'] },
-  { title: 'Manage', img: 'l3', text: 'Lettings, maintenance and reporting so your investment simply performs.', tags: ['Lettings', 'Care', 'Reporting'] },
+  { title: 'Design & Build', img: 'l7', text: 'Architecture, interiors and construction, managed under one roof.', tags: ['Architecture', 'Interiors', 'Construction'] },
+  { title: 'Manage', img: 'l6', text: 'Lettings, maintenance and reporting so your investment simply performs.', tags: ['Lettings', 'Care', 'Reporting'] },
 ]
 
 const STATS = [
@@ -277,9 +278,9 @@ const STATS = [
 
 const NAV = [
   ['#top', 'Home'],
+  ['#tour', 'Tour'],
+  ['#construction', 'Build'],
   ['#properties', 'Properties'],
-  ['#services', 'Services'],
-  ['#construction', 'Process'],
   ['#contact', 'Contact'],
 ]
 
@@ -511,79 +512,40 @@ function Construction() {
   )
 }
 
-function Tour() {
-  const refs = useRef([])
-  const [room, setRoom] = useState(0)
-  useEffect(() => {
-    tourState.onRoom = setRoom
-    let raf
-    const N = ROOMS.length
-    const tick = () => {
-      const p = tourState.p
-      const idx = Math.min(N - 1, Math.floor(p * N))
-      const local = Math.min(1, Math.max(0, p * N - idx))
-      refs.current.forEach((v, i) => {
-        if (!v) return
-        v.style.opacity = i === idx ? 1 : 0
-        if (i === idx && v.duration) {
-          const t = local * (v.duration - 0.08)
-          if (Math.abs(v.currentTime - t) > 0.04) v.currentTime = t
-        }
-      })
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(raf)
-      tourState.onRoom = null
-    }
-  }, [])
-  const navRef = useRef(null)
-  useEffect(() => {
-    const nav = navRef.current
-    const on = nav && nav.querySelector('.is-on')
-    if (on) nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' })
-  }, [room])
-  const jump = (i) => {
-    const st = tourState.st
-    if (!st) return
-    const y = st.start + ((i + 0.02) / ROOMS.length) * (st.end - st.start)
-    if (lenisRef.current) lenisRef.current.scrollTo(y)
-    else window.scrollTo({ top: y, behavior: 'smooth' })
-  }
-  const r = ROOMS[room]
+function Hero() {
   return (
-    <section className="tour" id="tour" aria-label="Inside the home">
-      <div className="tour__videos" aria-hidden="true">
-        {ROOMS.map((x, i) => (
-          <video
-            key={x.name}
-            ref={(el) => (refs.current[i] = el)}
-            src={`videos/tour/${i + 1}.mp4`}
-            muted
-            playsInline
-            preload="auto"
-            tabIndex={-1}
-          />
-        ))}
-      </div>
-      <div className="tour__shade" />
-      <div className="tour__top">
-        <p className="eyebrow">Inside the home</p>
-      </div>
-      <div className="tour__label">
-        <small>{r.floor}</small>
-        <h2 key={room}>{r.name}</h2>
-        <p key={'p' + room}>{r.text}</p>
-      </div>
-      <nav className="tour__nav" aria-label="Rooms" ref={navRef}>
-        {ROOMS.map((x, i) => (
-          <button key={x.name} className={i === room ? 'is-on' : ''} onClick={() => jump(i)}>
-            {x.name}
+    <section className="home" id="top">
+      <video
+        className="home__video"
+        src="videos/tour/7.mp4"
+        poster="images/tour/7.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      <div className="home__shade" />
+      <div className="home__inner">
+        <p className="eyebrow">Skyline Estates &amp; Architecture</p>
+        <Title as="h1" lines={['Walk through', <em key="n">your next home</em>]} />
+        <p className="lead">
+          Step inside our residences room by room, then watch one rise from an empty plot.
+        </p>
+        <div className="cta-row">
+          <button className="btn btn--cream" onClick={() => goTo('#tour')}>
+            Start the tour
           </button>
-        ))}
-      </nav>
-      <i className="tour__bar" />
+          <button className="btn btn--ghost" onClick={() => goTo('#properties')}>
+            View properties <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+      <p className="home__scroll" aria-hidden="true">
+        Scroll
+      </p>
     </section>
   )
 }
@@ -1118,6 +1080,15 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [interest, setInterest] = useState('')
   const [solid, setSolid] = useState(false)
+  const [pastTour, setPastTour] = useState(false)
+  useEffect(() => {
+    const el = document.getElementById('construction')
+    if (!el) return
+    const on = () => setPastTour(el.getBoundingClientRect().top < window.innerHeight * 0.5)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   const [q, setQ] = useState({ type: 'all', area: 'all', max: 0 })
   const [ready, setReady] = useState(() => seenIntro())
   const [favs, setFavs] = useState(() => {
@@ -1214,30 +1185,6 @@ export default function App() {
             },
           })
         }
-      }
-
-      // Interior tour: pinned, clips scrubbed by scroll
-      const tourEl = document.querySelector('.tour')
-      if (tourEl && !reduce) {
-        let lastRoom = -1
-        tourState.st = ScrollTrigger.create({
-          trigger: tourEl,
-          start: 'top top',
-          end: mobile ? '+=300%' : '+=420%',
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            tourState.p = self.progress
-            const ri = Math.min(ROOMS.length - 1, Math.floor(self.progress * ROOMS.length))
-            if (ri !== lastRoom) {
-              lastRoom = ri
-              tourState.onRoom && tourState.onRoom(ri)
-            }
-            const b = tourEl.querySelector('.tour__bar')
-            if (b) b.style.transform = `scaleX(${self.progress})`
-          },
-        })
       }
 
       // Living wave edges: the clip paths slowly morph
@@ -1368,9 +1315,9 @@ export default function App() {
       <WaveDefs />
       <Nav favCount={favs.length} menuOpen={menuOpen} setMenuOpen={setMenuOpen} solid={solid || menuOpen} />
       <main id="main">
-        <Construction />
+        <Hero />
         <Tour />
-        <Bands />
+        <Construction />
         <Search q={q} setQ={setQ} onSearch={() => setTimeout(() => goTo('#properties'), 60)} />
         <Stats />
         <Services />
@@ -1383,7 +1330,7 @@ export default function App() {
       {!window.matchMedia('(max-width: 900px), (pointer: coarse)').matches && <Dust />}
       <div className="grain" aria-hidden="true" />
       <a
-        className={'fab' + (menuOpen || open ? ' is-hidden' : '')}
+        className={'fab' + (menuOpen || open || !pastTour ? ' is-hidden' : '')}
         href="#contact"
         onClick={(e) => {
           e.preventDefault()
