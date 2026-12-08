@@ -2457,3 +2457,17 @@ body {
     display: none;
   }
 }
+
+.tp__hint {
+  margin-top: 1.1rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sand);
+  opacity: 0.8;
+}
+.home {
+  min-height: 0;
+  height: 100vh;
+  height: 100svh;
+}

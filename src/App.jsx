@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { consState, STAGES, stageOf } from './consState.js'
+import { consState, STAGES, stageOf, tourState, heroState, ROOMS } from './consState.js'
 import Tour from './Tour.jsx'
 import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
@@ -513,27 +513,46 @@ function Construction() {
 }
 
 function Hero() {
+  const vid = useRef(null)
+  const inner = useRef(null)
+  useEffect(() => {
+    let raf
+    let cur = 0
+    const tick = () => {
+      const v = vid.current
+      const p = heroState.p
+      if (v && v.duration) {
+        const t = p * (v.duration - 0.08)
+        cur += (t - cur) * 0.25
+        if (Math.abs(v.currentTime - cur) > 0.03) v.currentTime = cur
+      }
+      if (inner.current) {
+        inner.current.style.opacity = Math.max(0, 1 - p * 2.4)
+        inner.current.style.transform = `translateY(${-p * 70}px)`
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
   return (
     <section className="home" id="top">
       <video
+        ref={vid}
         className="home__video"
         src="videos/tour/7.mp4"
         poster="images/tour/7.jpg"
-        autoPlay
         muted
-        loop
         playsInline
         preload="auto"
         aria-hidden="true"
         tabIndex={-1}
       />
       <div className="home__shade" />
-      <div className="home__inner">
+      <div className="home__inner" ref={inner}>
         <p className="eyebrow">Skyline Estates &amp; Architecture</p>
         <Title as="h1" lines={['Walk through', <em key="n">your next home</em>]} />
-        <p className="lead">
-          Step inside our residences room by room, then watch one rise from an empty plot.
-        </p>
+        <p className="lead">Scroll, and step inside our residences room by room, then watch one rise from an empty plot.</p>
         <div className="cta-row">
           <button className="btn btn--cream" onClick={() => goTo('#tour')}>
             Start the tour
@@ -1157,6 +1176,42 @@ export default function App() {
         ease: 'none',
         scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
       })
+
+      // Hero + tour: pinned, their clips are scrubbed by scroll
+      if (!reduce) {
+        const heroEl = document.querySelector('.home')
+        if (heroEl)
+          ScrollTrigger.create({
+            trigger: heroEl,
+            start: 'top top',
+            end: mobile ? '+=120%' : '+=160%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            onUpdate: (self) => (heroState.p = self.progress),
+          })
+        const tourEl = document.querySelector('.tp')
+        if (tourEl) {
+          let lastRoom = -1
+          tourState.st = ScrollTrigger.create({
+            trigger: tourEl,
+            start: 'top top',
+            end: mobile ? '+=' + ROOMS.length * 85 + '%' : '+=' + ROOMS.length * 100 + '%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              tourState.p = self.progress
+              const ri = Math.min(ROOMS.length - 1, Math.floor(self.progress * ROOMS.length))
+              if (ri !== lastRoom) {
+                lastRoom = ri
+                tourState.onRoom && tourState.onRoom(ri)
+              }
+            },
+          })
+        }
+      }
+      tourState.scrollTo = (y) => (lenisRef.current ? lenisRef.current.scrollTo(y) : window.scrollTo({ top: y, behavior: 'smooth' }))
 
       // Scroll-driven construction: pin the scene and scrub the build timeline
       const consEl = document.querySelector('.cons')
