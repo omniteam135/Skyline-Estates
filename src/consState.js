@@ -18,9 +18,9 @@ export const stageOf = (p) => {
 }
 
 // Interior tour (scroll-scrubbed clips in public/videos/tour/1..N.mp4)
-export const tourState = { p: 0, onRoom: null, st: null }
+export const tourState = { p: 0, onRoom: null, st: null, scrollTo: null }
+export const heroState = { p: 0 }
 export const ROOMS = [
-  { file: 7, name: 'Street', cat: 'Outside', text: 'Stone, timber and warm light: the residence as you first see it at dusk.' },
   { file: 1, name: 'Front door', cat: 'Outside', text: 'A stone-clad entry framed by olive trees leads to a solid timber door.' },
   { file: 2, name: 'Living room', cat: 'Ground floor', text: 'Herringbone oak, soft linen and floor-to-ceiling light.' },
   { file: 3, name: 'Dining & kitchen', cat: 'Ground floor', text: 'A marble island and a long dining table open onto the garden.' },
