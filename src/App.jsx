@@ -19,9 +19,15 @@ const seenIntro = () => {
 }
 const lenisRef = { current: null }
 
+const pinStarts = {}
 const goTo = (id) => {
   const el = document.querySelector(id)
   if (!el) return
+  if (pinStarts[id] !== undefined) {
+    if (lenisRef.current) lenisRef.current.scrollTo(pinStarts[id], { duration: 1.7 })
+    else window.scrollTo({ top: pinStarts[id], behavior: 'smooth' })
+    return
+  }
   if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -30, duration: 1.7 })
   else el.scrollIntoView({ behavior: 'smooth' })
 }
@@ -1132,30 +1138,55 @@ export default function App() {
 
       // Hero + tour: pinned, their clips are scrubbed by scroll
       if (!reduce) {
+        const V = () => window.innerHeight
+        const heroLen = () => (mobile ? 1.2 : 1.6) * V()
+        const roomsLen = () => ROOMS.length * (mobile ? 0.85 : 1) * V()
+        // Each pinned stage stays put for one extra screen while the next one dissolves in over it
+        const dissolve = (el, z) => {
+          el.style.marginTop = '-100vh'
+          el.style.marginTop = '-100svh'
+          el.style.zIndex = z
+          gsap.set(el, { opacity: 0 })
+          gsap.set(el.children, { y: () => -V() })
+          const sc = { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true }
+          gsap.to(el, { opacity: 1, ease: 'none', scrollTrigger: sc })
+          gsap.to(el.children, { y: 0, ease: 'none', scrollTrigger: { ...sc } })
+        }
         const heroEl = document.querySelector('.home')
         if (heroEl)
           ScrollTrigger.create({
             trigger: heroEl,
             start: 'top top',
-            end: mobile ? '+=120%' : '+=160%',
+            end: () => '+=' + (heroLen() + V()),
             pin: true,
             scrub: true,
             anticipatePin: 1,
-            onUpdate: (self) => (heroState.p = self.progress),
+            invalidateOnRefresh: true,
+            onUpdate: (self) => (heroState.p = Math.min(1, (self.progress * (heroLen() + V())) / heroLen())),
           })
         const tourEl = document.querySelector('.tp')
         if (tourEl) {
+          dissolve(tourEl, 6)
           let lastRoom = -1
-          tourState.st = ScrollTrigger.create({
+          const range = { start: 0, end: 1 }
+          tourState.st = range
+          ScrollTrigger.create({
             trigger: tourEl,
             start: 'top top',
-            end: mobile ? '+=' + ROOMS.length * 85 + '%' : '+=' + ROOMS.length * 100 + '%',
+            end: () => '+=' + (roomsLen() + V()),
             pin: true,
             scrub: true,
             anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onRefresh: (self) => {
+              range.start = self.start
+              range.end = self.start + roomsLen()
+              pinStarts['#tour'] = self.start
+            },
             onUpdate: (self) => {
-              tourState.p = self.progress
-              const ri = Math.min(ROOMS.length - 1, Math.floor(self.progress * ROOMS.length))
+              const p = Math.min(1, Math.max(0, (self.scroll() - range.start) / (range.end - range.start)))
+              tourState.p = p
+              const ri = Math.min(ROOMS.length - 1, Math.floor(p * ROOMS.length))
               if (ri !== lastRoom) {
                 lastRoom = ri
                 tourState.onRoom && tourState.onRoom(ri)
@@ -1174,9 +1205,18 @@ export default function App() {
           consState.onStage && consState.onStage(STAGES.length - 1)
         } else {
           let lastStage = -1
+          const Vh = () => window.innerHeight
+          consEl.style.marginTop = '-100svh'
+          consEl.style.zIndex = 7
+          gsap.set(consEl, { opacity: 0 })
+          gsap.set(consEl.children, { y: () => -Vh() })
+          const csc = { trigger: consEl, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true }
+          gsap.to(consEl, { opacity: 1, ease: 'none', scrollTrigger: csc })
+          gsap.to(consEl.children, { y: 0, ease: 'none', scrollTrigger: { ...csc } })
           ScrollTrigger.create({
             trigger: consEl,
             start: 'top top',
+            onRefresh: (self) => (pinStarts['#construction'] = self.start),
             end: mobile ? '+=330%' : '+=450%',
             pin: true,
             scrub: true,

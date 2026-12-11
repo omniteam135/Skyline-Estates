@@ -2647,3 +2647,9 @@ body {
     padding: 12vh 22px;
   }
 }
+
+/* Seamless hand-off between pinned stages: content may lift outside its box while dissolving */
+.tp,
+.cons {
+  overflow: visible;
+}
