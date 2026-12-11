@@ -2,13 +2,12 @@
 export const consState = { p: 0 }
 
 export const STAGES = [
-  { at: 0, title: 'Site & Survey', text: 'Boundaries are pegged and levels are set before a single stone is placed.' },
-  { at: 0.1, title: 'Foundation', text: 'A reinforced slab anchors the residence to the land for generations.' },
-  { at: 0.2, title: 'Steel Reinforcement', text: 'Rebar cages are tied bar by bar, exactly to the engineer’s drawings.' },
-  { at: 0.32, title: 'Timber Formwork', text: 'Hand-fitted timber shuttering gives every column and slab its shape.' },
-  { at: 0.46, title: 'Structure', text: 'Concrete is poured floor by floor while scaffolding climbs with the build.' },
-  { at: 0.72, title: 'Glass & Stone', text: 'Glazing, natural stone and joinery close the building to the elements.' },
-  { at: 0.86, title: 'Landscape & Light', text: 'The pool, olive trees and warm lighting complete the residence.' },
+  { at: 0, title: 'Blueprint', text: 'Every home begins as lines on paper: plot, levels and proportions are drawn before a stone is laid.' },
+  { at: 0.18, title: 'Foundation', text: 'The ground floor rises first, anchored by a reinforced slab built to last generations.' },
+  { at: 0.34, title: 'Structure', text: 'Columns, slabs and timber formwork take shape floor by floor.' },
+  { at: 0.56, title: 'Glass & Stone', text: 'Stone cladding, glazing and joinery close the building to the elements.' },
+  { at: 0.78, title: 'Finishing', text: 'Interiors, landscaping and the pool bring the residence to life.' },
+  { at: 0.92, title: 'Lights on', text: 'At dusk the finished home glows. Ready to be lived in.' },
 ]
 
 export const stageOf = (p) => {

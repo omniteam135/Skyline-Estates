@@ -4,11 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { consState, STAGES, stageOf, tourState, heroState, ROOMS } from './consState.js'
 import Tour from './Tour.jsx'
+import { FRAMES, drawSeq, prefetch, sizeCanvas } from './sequence.js'
 import { properties, src, srcSet, credits, localSrc, areas, WHY } from './data.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const ConstructionScene = lazy(() => import('./ConstructionScene.jsx'))
 const money = (n) => '$' + n.toLocaleString('en-US')
 const seenIntro = () => {
   try {
@@ -390,100 +390,50 @@ function Bands() {
   )
 }
 
-// Optional scroll-scrubbed stage clips: drop files into public/videos/stages/01.mp4 ... 07.mp4
-function StageVideos({ count }) {
-  const refs = useRef([])
-  useEffect(() => {
-    let raf
-    const tick = () => {
-      const p = consState.p
-      const idx = stageOf(p)
-      const from = STAGES[idx].at
-      const to = STAGES[idx + 1] ? STAGES[idx + 1].at : 1
-      const local = Math.min(1, Math.max(0, (p - from) / (to - from)))
-      refs.current.forEach((v, i) => {
-        if (!v) return
-        v.style.opacity = i === idx ? 1 : 0
-        if (i === idx && v.duration) {
-          const t = local * (v.duration - 0.08)
-          if (Math.abs(v.currentTime - t) > 0.04) v.currentTime = t
-        }
-      })
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [])
-  return (
-    <div className="cons__videos">
-      {Array.from({ length: count }, (_, i) => (
-        <video
-          key={i}
-          ref={(el) => (refs.current[i] = el)}
-          src={`videos/stages/0${i + 1}.mp4`}
-          muted
-          playsInline
-          preload="auto"
-          tabIndex={-1}
-        />
-      ))}
-    </div>
-  )
-}
-
 function Construction() {
   const ref = useRef(null)
-  const [active, setActive] = useState(false)
   const [stage, setStage] = useState(0)
-  const [clips, setClips] = useState(0)
-  useEffect(() => {
-    let dead = false
-    ;(async () => {
-      let n = 0
-      for (let i = 1; i <= STAGES.length; i++) {
-        try {
-          const r = await fetch(`videos/stages/0${i}.mp4`, { method: 'HEAD' })
-          if (!r.ok || !(r.headers.get('content-type') || '').includes('video')) break
-          n = i
-        } catch {
-          break
-        }
-      }
-      if (!dead) setClips(n)
-    })()
-    return () => {
-      dead = true
-    }
-  }, [])
   useEffect(() => {
     consState.onStage = setStage
     const el = ref.current
-    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: '25% 0px' })
-    io.observe(el)
+    const lines = el.querySelector('.bp__lines')
+    const rend = el.querySelector('.bp__render')
+    const scan = el.querySelector('.bp__scan')
+    const clamp = (x) => Math.min(1, Math.max(0, x))
+    const ease = (x) => 1 - Math.pow(1 - x, 2.2)
+    let raf
+    let cur = 0
+    const tick = () => {
+      cur += (consState.p - cur) * 0.12
+      const draw = ease(clamp(cur / 0.18))
+      const rise = clamp((cur - 0.18) / 0.72)
+      const light = clamp((cur - 0.6) / 0.35)
+      lines.style.clipPath = `inset(${(1 - draw) * 100}% 0 0 0)`
+      lines.style.opacity = 1 - rise * 0.7
+      rend.style.clipPath = `inset(${(1 - rise) * 100}% 0 0 0)`
+      rend.style.filter = `brightness(${0.5 + 0.55 * light}) saturate(${0.3 + 0.85 * light})`
+      const y = cur < 0.18 ? 1 - draw : 1 - rise
+      scan.style.top = `${y * 100}%`
+      scan.style.opacity = cur > 0.002 && cur < 0.985 ? 1 : 0
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
     return () => {
-      io.disconnect()
+      cancelAnimationFrame(raf)
       consState.onStage = null
     }
   }, [])
-  const hero = stage === 0
-  const st = hero
-    ? { title: 'From Vision to Reality', text: 'We find, design and build homes that connect people, nature and modern living. Scroll to watch one rise from an empty plot.' }
-    : STAGES[stage]
-  const fallback = <img className="cons__fallback" src="images/build-site.jpg" alt="A luxury home under construction" />
+  const st = STAGES[stage]
   return (
-    <section className="cons" id="construction" ref={ref} aria-label="Construction process">
-      <div className="cons__canvas" aria-hidden="true">
-        {clips > 0 && <StageVideos count={clips} />}
-        {clips === 0 && (active || stage) ? (
-          <Suspense fallback={null}>
-            <ConstructionScene active={active} fallback={fallback} />
-          </Suspense>
-        ) : null}
-      </div>
+    <section className="cons bp" id="construction" ref={ref} aria-label="From blueprint to home">
+      <div className="bp__grid" aria-hidden="true" />
+      <img className="bp__render" src="frames/7/060.webp" alt="" aria-hidden="true" />
+      <img className="bp__lines" src="images/blueprint.webp" alt="" aria-hidden="true" />
+      <i className="bp__scan" aria-hidden="true" />
       <div className="cons__shade" />
       <div className="cons__caption">
         <p className="eyebrow">
-          {hero ? 'Real estate & architecture' : `Stage ${String(stage + 1).padStart(2, '0')} / ${String(STAGES.length).padStart(2, '0')}`}
+          Build &middot; {String(stage + 1).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}
         </p>
         <h2 key={stage} className="cons__title">
           {st.title}
@@ -491,13 +441,6 @@ function Construction() {
         <p key={'t' + stage} className="cons__text">
           {st.text}
         </p>
-        {hero && (
-          <div className="cta-row">
-            <button className="btn btn--cream" onClick={() => goTo('#properties')}>
-              Explore Properties
-            </button>
-          </div>
-        )}
         <p className="cons__hint">Scroll to build</p>
       </div>
       <ol className="cons__rail" aria-hidden="true">
@@ -516,15 +459,21 @@ function Hero() {
   const vid = useRef(null)
   const inner = useRef(null)
   useEffect(() => {
+    prefetch(7, true)
     let raf
     let cur = 0
+    let last = ''
     const tick = () => {
-      const v = vid.current
+      const c = vid.current
       const p = heroState.p
-      if (v && v.duration) {
-        const t = p * (v.duration - 0.08)
-        cur += (t - cur) * 0.25
-        if (Math.abs(v.currentTime - cur) > 0.03) v.currentTime = cur
+      if (c) {
+        cur += (p * (FRAMES - 1) - cur) * 0.22
+        const resized = sizeCanvas(c)
+        const key = cur.toFixed(2)
+        if (resized || key !== last) {
+          last = key
+          if (!drawSeq(c, 7, cur)) last = ''
+        }
       }
       if (inner.current) {
         inner.current.style.opacity = Math.max(0, 1 - p * 2.4)
@@ -537,17 +486,7 @@ function Hero() {
   }, [])
   return (
     <section className="home" id="top">
-      <video
-        ref={vid}
-        className="home__video"
-        src="videos/tour/7.mp4"
-        poster="images/tour/7.jpg"
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
+      <canvas ref={vid} className="home__video" aria-hidden="true" />
       <div className="home__shade" />
       <div className="home__inner" ref={inner}>
         <p className="eyebrow">Skyline Estates &amp; Architecture</p>
@@ -744,25 +683,39 @@ function Cta() {
 
 function Why() {
   return (
-    <section className="section why" id="why">
-      <div className="section__head reveal">
-        <div>
-          <p className="eyebrow">Why Skyline</p>
-          <Title lines={['A calmer way', <em key="w">to find home</em>]} />
-        </div>
-        <p className="section__aside">
-          Property is personal. We keep the process simple, honest and beautifully run.
-        </p>
+    <section className="why2" id="why">
+      <div className="why2__img reveal">
+        <img src="images/listings/l5.jpg" alt="A calm living room with soft linen and olive tones" loading="lazy" decoding="async" />
+        <span className="why2__tag">Living room &middot; Ground floor</span>
       </div>
-      <div className="why__grid">
-        {WHY.map((w, i) => (
-          <article key={w.title} className="why__item reveal">
-            <span className="why__n">0{i + 1}</span>
-            <h3>{w.title}</h3>
-            <p>{w.text}</p>
-          </article>
-        ))}
+      <div className="why2__body">
+        <p className="eyebrow">Why Skyline</p>
+        <Title lines={['A calmer way', <em key="w">to find home</em>]} />
+        <p className="why2__lead">Property is personal. We keep the process simple, honest and beautifully run.</p>
+        <ol className="why2__list">
+          {WHY.map((w, i) => (
+            <li key={w.title} className="reveal">
+              <span>0{i + 1}</span>
+              <div>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
+    </section>
+  )
+}
+
+function Quote() {
+  return (
+    <section className="quote" aria-label="Our approach">
+      <p className="quote__mark" aria-hidden="true">&ldquo;</p>
+      <blockquote className="reveal">
+        A home should feel <em>inevitable</em>: right in proportion, light and the way you move through it.
+      </blockquote>
+      <p className="quote__by">The Skyline design approach</p>
     </section>
   )
 }
@@ -1377,6 +1330,7 @@ export default function App() {
         <Stats />
         <Services />
         <Why />
+        <Quote />
         <Properties q={q} setQ={setQ} favs={favs} onFav={toggleFav} onOpen={setOpen} />
         <Cta />
         <Contact interest={interest} setInterest={setInterest} />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ROOMS, tourState } from './consState.js'
+import { FRAMES, drawSeq, prefetch, sizeCanvas } from './sequence.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -11,6 +12,7 @@ export default function Tour() {
   const roomRef = useRef(0)
   const vids = useRef([])
   const cur = useRef([])
+  const last = useRef([])
   const bar = useRef(null)
   const strip = useRef(null)
 
@@ -25,13 +27,18 @@ export default function Tour() {
       const p = tourState.p
       const idx = st ? Math.min(N - 1, Math.floor(p * N)) : roomRef.current
       const local = st ? Math.min(1, Math.max(0, p * N - idx)) : 0.5
-      const v = vids.current[idx]
-      if (v && v.duration) {
-        const target = local * (v.duration - 0.08)
-        const c = cur.current[idx] === undefined ? target : cur.current[idx]
-        const nx = c + (target - c) * 0.25
+      const c = vids.current[idx]
+      if (c) {
+        const target = local * (FRAMES - 1)
+        const prev = cur.current[idx] === undefined ? target : cur.current[idx]
+        const nx = prev + (target - prev) * 0.22
         cur.current[idx] = nx
-        if (Math.abs(v.currentTime - nx) > 0.03) v.currentTime = nx
+        const resized = sizeCanvas(c)
+        const key = nx.toFixed(2)
+        if (resized || last.current[idx] !== key) {
+          last.current[idx] = key
+          if (!drawSeq(c, ROOMS[idx].file, nx)) last.current[idx] = ''
+        }
       }
       if (bar.current) bar.current.style.transform = `scaleX(${p})`
       raf = requestAnimationFrame(tick)
@@ -42,6 +49,12 @@ export default function Tour() {
       tourState.onRoom = null
     }
   }, [N])
+
+  useEffect(() => {
+    prefetch(ROOMS[room].file, true)
+    if (ROOMS[room + 1]) prefetch(ROOMS[room + 1].file)
+    ROOMS.forEach((x) => prefetch(x.file))
+  }, [room])
 
   useEffect(() => {
     const nav = strip.current
@@ -96,16 +109,10 @@ export default function Tour() {
     <section className="tp" id="tour" aria-label="Interactive home tour">
       <div className="tp__stage" aria-hidden="true">
         {ROOMS.map((x, k) => (
-          <video
+          <canvas
             key={x.file}
             ref={(el) => (vids.current[k] = el)}
             className={'tp__v' + (k === room ? ' is-on' : '')}
-            src={`videos/tour/${x.file}.mp4`}
-            poster={`images/tour/${x.file}.jpg`}
-            muted
-            playsInline
-            preload={Math.abs(k - room) <= 1 ? 'auto' : 'metadata'}
-            tabIndex={-1}
           />
         ))}
       </div>
