@@ -683,25 +683,39 @@ function Cta() {
 
 function Why() {
   return (
-    <section className="section why" id="why">
-      <div className="section__head reveal">
-        <div>
-          <p className="eyebrow">Why Skyline</p>
-          <Title lines={['A calmer way', <em key="w">to find home</em>]} />
-        </div>
-        <p className="section__aside">
-          Property is personal. We keep the process simple, honest and beautifully run.
-        </p>
+    <section className="why2" id="why">
+      <div className="why2__img reveal">
+        <img src="images/listings/l5.jpg" alt="A calm living room with soft linen and olive tones" loading="lazy" decoding="async" />
+        <span className="why2__tag">Living room &middot; Ground floor</span>
       </div>
-      <div className="why__grid">
-        {WHY.map((w, i) => (
-          <article key={w.title} className="why__item reveal">
-            <span className="why__n">0{i + 1}</span>
-            <h3>{w.title}</h3>
-            <p>{w.text}</p>
-          </article>
-        ))}
+      <div className="why2__body">
+        <p className="eyebrow">Why Skyline</p>
+        <Title lines={['A calmer way', <em key="w">to find home</em>]} />
+        <p className="why2__lead">Property is personal. We keep the process simple, honest and beautifully run.</p>
+        <ol className="why2__list">
+          {WHY.map((w, i) => (
+            <li key={w.title} className="reveal">
+              <span>0{i + 1}</span>
+              <div>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
+    </section>
+  )
+}
+
+function Quote() {
+  return (
+    <section className="quote" aria-label="Our approach">
+      <p className="quote__mark" aria-hidden="true">&ldquo;</p>
+      <blockquote className="reveal">
+        A home should feel <em>inevitable</em>: right in proportion, light and the way you move through it.
+      </blockquote>
+      <p className="quote__by">The Skyline design approach</p>
     </section>
   )
 }
@@ -1316,6 +1330,7 @@ export default function App() {
         <Stats />
         <Services />
         <Why />
+        <Quote />
         <Properties q={q} setQ={setQ} favs={favs} onFav={toggleFav} onOpen={setOpen} />
         <Cta />
         <Contact interest={interest} setInterest={setInterest} />

@@ -2518,3 +2518,132 @@ body {
 .bp .cons__shade {
   background: linear-gradient(90deg, rgba(20, 12, 9, 0.88) 0%, rgba(20, 12, 9, 0.55) 34%, rgba(20, 12, 9, 0) 62%);
 }
+
+/* Why (light editorial) */
+.why2 {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding: 14vh var(--pad);
+  background: var(--cream);
+  color: var(--ink);
+}
+.why2 .eyebrow {
+  color: var(--brown);
+}
+.why2 .title {
+  color: var(--ink);
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+}
+.why2 .title em {
+  color: var(--brown);
+}
+.why2__img {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 40px 80px -30px rgba(43, 27, 20, 0.55);
+}
+.why2__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.why2__tag {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 0.45rem 0.9rem;
+  background: rgba(245, 239, 230, 0.92);
+  color: var(--ink);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.why2__lead {
+  margin: 1.2rem 0 2.4rem;
+  max-width: 28rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: rgba(43, 27, 20, 0.78);
+}
+.why2__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid rgba(43, 27, 20, 0.18);
+}
+.why2__list li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 1rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid rgba(43, 27, 20, 0.18);
+}
+.why2__list li > span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--brown);
+}
+.why2__list h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+.why2__list p {
+  line-height: 1.7;
+  color: rgba(43, 27, 20, 0.78);
+}
+
+/* Pull quote */
+.quote {
+  position: relative;
+  z-index: 5;
+  padding: 16vh var(--pad);
+  text-align: center;
+  background: #1c100b;
+  overflow: hidden;
+}
+.quote__mark {
+  font-family: var(--serif);
+  font-size: clamp(8rem, 20vw, 16rem);
+  line-height: 0.6;
+  color: rgba(217, 183, 143, 0.18);
+}
+.quote blockquote {
+  max-width: 54rem;
+  margin: 0 auto;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  line-height: 1.22;
+  color: var(--cream);
+}
+.quote blockquote em {
+  color: var(--sand);
+}
+.quote__by {
+  margin-top: 2rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+@media (max-width: 900px) {
+  .why2 {
+    grid-template-columns: 1fr;
+    padding: 10vh 22px;
+  }
+  .why2__img {
+    aspect-ratio: 4 / 3;
+  }
+  .quote {
+    padding: 12vh 22px;
+  }
+}
